@@ -2,32 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Vendors and staff</title>
+<title>Vendors and staff · Niket</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Noto+Sans+Devanagari:wght@600&family=Instrument+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@1,500&family=Space+Mono:wght@400;700&family=Yellowtail&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600&family=Instrument+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#FFF8E8;color:#2A1F05;font-family:'Instrument Sans',sans-serif;font-size:15px}
-a.x,a.back{color:#995800;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:text-decoration-thickness .15s}
+a.x,a.back{color:#995800;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 a.x:hover,a.back:hover{text-decoration-thickness:2px}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-weight:500;font-size:12px;color:#6B5A2E;padding:0 16px 10px 0;border-bottom:1px solid #2A1F05}
 td{padding:14px 16px 14px 0;border-bottom:1px solid color-mix(in oklch,#2A1F05 14%,#FFF8E8);vertical-align:top}
 .st{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.d{width:8px;height:8px;border-radius:50%}
-.btn{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:#995800;color:#FFF8E8;font:inherit;font-weight:600;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
-.btn:hover{transform:translateY(-1px)}
+.d{width:8px;height:8px;border-radius:50%;flex:none}
+.btn{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:#995800;color:#FFF8E8;font:inherit;font-weight:600;cursor:pointer}
 .ghost{min-height:40px;padding:0 16px;border:1px solid color-mix(in oklch,#2A1F05 30%,#FFF8E8);border-radius:99px;background:transparent;color:#2A1F05;font:inherit;font-weight:500;cursor:pointer}
 .ghost:hover{border-color:#2A1F05}
+.link{background:none;border:0;padding:0;font:inherit;color:#995800;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #995800;outline-offset:2px}
 h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B5A2E}
-input,select{font:inherit;min-height:40px;border:1px solid color-mix(in oklch,#2A1F05 25%,#FFF8E8);border-radius:8px;background:#FFF8E8;color:#2A1F05;padding:0 12px}
+input,select{font:inherit;min-height:40px;border:1px solid color-mix(in oklch,#2A1F05 25%,#FFF8E8);border-radius:8px;background:#FFF8E8;color:#2A1F05;padding:0 12px;box-sizing:border-box}
 label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#6B5A2E}
+.panel{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;padding:20px 0;margin-bottom:32px;border-top:1px solid #2A1F05;border-bottom:1px solid color-mix(in oklch,#2A1F05 14%,#FFF8E8)}
+.err{margin:0;font-size:13px;color:#D23A2A}
+.ok{margin:0;font-size:13px;color:#16875B}
 .cover{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .cover:hover{transform:translateY(-6px) rotate(-1.5deg)}
-@media (prefers-reduced-motion: reduce){.cover,.btn{transition:none}}
+@media (prefers-reduced-motion: reduce){.cover{transition:none}}
 </style>
 </helmet>
 <div style="max-width: 1200px; margin: 0 auto; padding: 0 40px 96px; display: flex; flex-direction: column">
@@ -36,35 +40,70 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#6B5A2E}
     <span style="font-size: 12px; letter-spacing: .08em; color: #6B5A2E">TRACK 03 · 1.1</span>
   </header>
   <section style="display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; padding-bottom: 56px">
-    <div class="cover" style="flex: 0 0 auto; width: 168px; height: 168px; background: #F7B21A; color: #1C1C1A; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 30px -18px color-mix(in oklch,#F7B21A 70%,black)">
-      <svg viewBox="0 0 100 100" width="92" height="92" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 46a26 26 0 0 1 52 0"/><path d="M18 46h64v8H18z"/><path d="M44 22v14M56 22v14"/><rect x="26" y="66" width="48" height="24" rx="3"/><path d="M40 66v-6h20v6M26 76h48"/></svg>
+    <div class="cover" aria-hidden="true" style="flex: 0 0 auto; width: 168px; height: 168px; background: #F7B21A; color: #1C1C1A; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 30px -18px color-mix(in oklch,#F7B21A 70%,black)">
+      <svg viewBox="0 0 100 100" width="92" height="92" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 46a26 26 0 0 1 52 0"/><path d="M18 46h64v8H18z"/><path d="M44 22v14M56 22v14"/><rect x="26" y="66" width="48" height="24" rx="3"/><path d="M40 66v-6h20v6M26 76h48"/></svg>
     </div>
     <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px">
       <h1 style="margin: 0; font-family:'Playfair Display',serif;font-style:italic;font-weight:500;letter-spacing:-.02em; font-size: clamp(52px, 7vw, 96px); line-height: .95; color: #995800">Vendors &amp; staff</h1>
       <p style="margin: 0; font-size: 19px; line-height: 1.45; max-width: 560px">Work orders, contracts, quotes and the people who do the work.</p>
     </div>
-    <div style="flex: 0 0 auto"><button type="button" class="btn">Add vendor</button></div>
+    <div style="flex: 0 0 auto"><button type="button" class="btn" onClick="{{toggleForm}}" aria-expanded="{{formOpenStr}}">Add vendor</button></div>
   </section>
-  <p style="margin: 0 0 56px; padding-top: 18px; border-top: 1px solid #2A1F05; font-size: 14px; color: #6B5A2E; max-width: 820px; line-height: 1.6">Takes requests from <a class="x" href="Complaints.dc.html">Complaints</a> and <a class="x" href="Maintenance.dc.html">Maintenance</a>, approved spend from <a class="x" href="Meetings.dc.html">Meetings</a>. Sends bills to <a class="x" href="Finance.dc.html">Finance</a> and contracts to <a class="x" href="Documents.dc.html">Documents</a>.</p>
+  <p style="margin: 0 0 40px; padding-top: 18px; border-top: 1px solid #2A1F05; font-size: 14px; color: #6B5A2E; max-width: 820px; line-height: 1.6">Takes requests from <a class="x" href="Complaints.dc.html">Complaints</a> and <a class="x" href="Maintenance.dc.html">Maintenance</a>, approved spend from <a class="x" href="Meetings.dc.html">Meetings</a>. Sends bills to <a class="x" href="Finance.dc.html">Finance</a> and contracts to <a class="x" href="Documents.dc.html">Documents</a>.</p>
   
 <h2 style="margin-bottom: 16px">Work orders</h2>
 <div style="overflow-x: auto; margin-bottom: 72px"><table>
   <thead><tr><th>Order</th><th>Source</th><th>Vendor or staff</th><th>Job link</th><th>Status</th><th>Bill</th></tr></thead>
-  <tbody>
-    <tr><td>WO-211</td><td><a class="x" href="Complaints.dc.html">Complaint C-1042</a></td><td>Otis Lifts</td><td>Sent · <a class="x" href="#">Revoke</a></td><td><span class="st"><span class="d" style="background:#2A5BD7"></span>In progress</span></td><td>—</td></tr>
-    <tr><td>WO-207</td><td><a class="x" href="Maintenance.dc.html">Tank cleaning</a></td><td>AquaClean</td><td>Closed</td><td><span class="st"><span class="d" style="background:#16875B"></span>Done</span></td><td><a class="x" href="Finance.dc.html">₹8,500 to Finance</a></td></tr>
-  </tbody></table></div>
-<h2 style="margin-bottom: 16px">Directory</h2>
+  <tbody><sc-for list="{{orders}}" as="o" hint-placeholder-count="2"><tr>
+    <td>{{o.id}}</td><td><a class="x" href="{{o.srcHref}}">{{o.src}}</a></td><td>{{o.vendor}}</td>
+    <td>{{o.link}}<sc-if value="{{o.canRevoke}}" hint-placeholder-val="{{ false }}"> · <button type="button" class="link" onClick="{{o.revoke}}">Revoke</button></sc-if></td>
+    <td><span class="st"><span class="d" style="{{o.dot}}"></span>{{o.status}}</span></td>
+    <td><sc-if value="{{o.bill}}" hint-placeholder-val="{{ false }}"><a class="x" href="Finance.dc.html">{{o.bill}}</a></sc-if><sc-if value="{{o.noBill}}" hint-placeholder-val="{{ true }}">—</sc-if></td>
+  </tr></sc-for></tbody></table></div>
+<div style="display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 16px"><h2>Directory</h2></div>
+<sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}">
+  <form class="panel" onSubmit="{{submitNew}}">
+    <label style="flex: 1 1 220px">Name<input type="text" maxlength="60" required value="{{fName}}" onInput="{{setName}}"></label>
+    <label style="flex: 2 1 280px">Service and terms<input type="text" maxlength="80" required value="{{fDesc}}" onInput="{{setDesc}}" placeholder="For example: Electrician · per visit"></label>
+    <button type="submit" class="btn">Add to directory</button><button type="button" class="ghost" onClick="{{toggleForm}}">Cancel</button>
+    <sc-if value="{{fErr}}" hint-placeholder-val="{{ false }}"><p class="err" role="alert" style="flex-basis: 100%">{{fErr}}</p></sc-if>
+  </form>
+</sc-if>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 40px">
-  <div style="padding: 16px 0; border-top: 1px solid #2A1F05"><p style="margin: 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 26px">Otis Lifts</p><p style="margin: 4px 0 0; color: #6B5A2E">Lift AMC · ends 31 Jan · rated 4/5</p></div>
-  <div style="padding: 16px 0; border-top: 1px solid #2A1F05"><p style="margin: 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 26px">AquaClean</p><p style="margin: 4px 0 0; color: #6B5A2E">Tank cleaning · per visit</p></div>
-  <div style="padding: 16px 0; border-top: 1px solid #2A1F05"><p style="margin: 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 26px">Suresh</p><p style="margin: 4px 0 0; color: #6B5A2E">Plumber · staff · 2 open jobs</p></div>
+  <sc-for list="{{dir}}" as="v" hint-placeholder-count="3"><div style="padding: 16px 0; border-top: 1px solid #2A1F05"><p style="margin: 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 26px">{{v.name}}</p><p style="margin: 4px 0 0; color: #6B5A2E">{{v.desc}}</p></div></sc-for>
 </div>
   <footer style="display: flex; justify-content: space-between; gap: 24px; margin-top: 96px; padding-top: 24px; border-top: 1px solid #2A1F05"><a href="Maintenance.dc.html" style="color: #2A1F05; text-decoration: none; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #6B5A2E">← Previous track</span><span style="font-size: 22px; font-weight: 500">Maintenance</span></a><a href="Finance.dc.html" style="color: #2A1F05; text-decoration: none; display: flex; flex-direction: column; gap: 4px; text-align: right"><span style="font-size: 12px; color: #6B5A2E">Next track →</span><span style="font-size: 22px; font-weight: 500">Finance</span></a></footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
-class Component extends DCLogic { renderVals() { return {}; } }
+class Component extends DCLogic {
+  constructor(p) { super(p);
+    this.state = { orders: [
+      { id: 'WO-211', src: 'Complaint C-1042', srcHref: 'Complaints.dc.html', vendor: 'Otis Lifts', link: 'Sent', status: 'In progress', bill: '' },
+      { id: 'WO-207', src: 'Tank cleaning', srcHref: 'Maintenance.dc.html', vendor: 'AquaClean', link: 'Closed', status: 'Done', bill: '₹8,500 to Finance' }
+    ], dir: [
+      { name: 'Otis Lifts', desc: 'Lift AMC · ends 31 Jan · rated 4/5' }, { name: 'AquaClean', desc: 'Tank cleaning · per visit' }, { name: 'Suresh', desc: 'Plumber · staff · 2 open jobs' }
+    ], formOpen: false, fName: '', fDesc: '', fErr: '' };
+  }
+  renderVals() {
+    const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, n);
+    const s = this.state;
+    return {
+      orders: s.orders.map((o, i) => ({ ...o, noBill: !o.bill, canRevoke: o.link === 'Sent',
+        dot: 'background:' + (o.status === 'Done' ? '#16875B' : o.status === 'Revoked' ? '#D23A2A' : '#2A5BD7'),
+        revoke: () => this.setState({ orders: s.orders.map((x, j) => j === i ? { ...x, link: 'Revoked', status: 'On hold' } : x) }) })),
+      dir: s.dir,
+      formOpen: s.formOpen, formOpenStr: s.formOpen ? 'true' : 'false',
+      toggleForm: () => this.setState({ formOpen: !s.formOpen, fErr: '' }),
+      fName: s.fName, fDesc: s.fDesc, fErr: s.fErr,
+      setName: e => this.setState({ fName: e.target.value.slice(0, 60) }),
+      setDesc: e => this.setState({ fDesc: e.target.value.slice(0, 80) }),
+      submitNew: e => { e.preventDefault(); const name = clean(s.fName, 60), desc = clean(s.fDesc, 80);
+        if (!name || !desc) { this.setState({ fErr: 'Give a name and the service.' }); return; }
+        this.setState({ dir: [...s.dir, { name, desc }], formOpen: false, fName: '', fDesc: '', fErr: '' }); }
+    };
+  }
+}
 </script>
 </body>
 </html>

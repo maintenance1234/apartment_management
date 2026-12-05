@@ -1,0 +1,7 @@
+# Used by the Supabase CLI (`supabase link`, `supabase db push`). Hosted project settings
+# such as auth redirect URLs are set in the Supabase dashboard; see README.
+project_id = "niket"
+
+[auth]
+site_url = "https://maintenance1234.github.io/apartment_management/"
+additional_redirect_urls = ["http://localhost:5173/apartment_management/"]

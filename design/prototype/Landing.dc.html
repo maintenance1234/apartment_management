@@ -22,13 +22,13 @@ body{margin:0;background:#E8E8E6;font-family:Inter,system-ui,sans-serif;color:#1
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));column-gap:0}
 .stage{animation:pull .7s cubic-bezier(.16,.84,.24,1) both;transform-origin:50% 35%}
 @keyframes pull{from{transform:scale(1.08);opacity:0}to{transform:none;opacity:1}}
-.icon-btn{width:36px;height:36px;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#1C1C1A}
-@media (prefers-reduced-motion: reduce){.stage,</style>
+@media (prefers-reduced-motion: reduce){.stage{animation:none}.sleeve,.cover{transition:none}}
+</style>
 </helmet>
 <div style="position: relative; min-height: 100vh; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #F4F4F2 0%, #E2E2E0 75%); display: flex; flex-direction: column">
-  <header style="position: relative; z-index: 6; display: flex; justify-content: center; padding: 36px 24px 0"><a href="Landing.dc.html" aria-label="Niket, back to the shelf" style="display: inline-flex; flex-direction: column; align-items: center; text-decoration: none; line-height: 1"><svg width="64" height="21" viewBox="0 0 110 36" aria-hidden="true"><path d="M10 32L55 6l45 26" fill="none" stroke="#B5523A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span lang="hi" style="font-family: 'Noto Sans Devanagari', sans-serif; font-weight: 600; font-size: 56px; line-height: 1.1; color: #1F3D66; margin-top: -6px">निकेत</span><span style="margin-top: 8px; font-family: 'Instrument Sans', sans-serif; font-size: 12px; letter-spacing: .5em; padding-left: .5em; color: #7A5A4E">NIKET</span></a></header>
+  <header style="position: relative; z-index: 6; display: flex; justify-content: center; padding: 36px 24px 0"><div role="img" aria-label="Niket" style="display: inline-flex; flex-direction: column; align-items: center; text-decoration: none; line-height: 1"><svg width="64" height="21" viewBox="0 0 110 36" aria-hidden="true"><path d="M10 32L55 6l45 26" fill="none" stroke="#B5523A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span lang="hi" style="font-family: 'Noto Sans Devanagari', sans-serif; font-weight: 600; font-size: 56px; line-height: 1.1; color: #1F3D66; margin-top: -6px">निकेत</span><span style="margin-top: 8px; font-family: 'Instrument Sans', sans-serif; font-size: 12px; letter-spacing: .5em; padding-left: .5em; color: #7A5A4E">NIKET</span></div></header>
   
-    <main class="{{stageClass}}" style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 12px">
+    <main class="stage" style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 12px">
       <div class="row">
     <a class="tile" href="Complaints.dc.html" onMouseEnter="{{t0.enter}}" onMouseLeave="{{leave}}" onFocus="{{t0.enter}}" onBlur="{{leave}}" aria-label="Open Complaints tab">
       <div class="sleeve" style="{{t0.lift}}"><div class="cover" style="background: #1736D6">
@@ -145,23 +145,11 @@ body{margin:0;background:#E8E8E6;font-family:Inter,system-ui,sans-serif;color:#1
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
   renderVals() {
-    const st = this.state || {};
-    const h = st.hover, off = !!st.motionOff;
+    const h = this.state ? this.state.hover : null;
     const lifted = 'transform:translateY(-18px) rotateX(-4deg) rotateY(-16deg) translateZ(40px) scale(1.05)';
-    const v = {
-      
-      stageClass: off ? '' : 'stage',
-      leave: () => this.setState({ hover: null }),
-      toggleMotion: () => this.setState({ motionOff: !off }),
-      motionOff: off ? 'true' : 'false',
-      motionLabel: off ? 'Turn motion on' : 'Turn motion off',
-      motionIcon: off ? 'M16 9l5 6M21 9l-5 6' : 'M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12'
-    };
+    const v = { leave: () => this.setState({ hover: null }) };
     for (let i = 0; i < 9; i++) {
-      v['t' + i] = {
-        enter: () => this.setState({ hover: i }),
-        lift: h === i ? lifted + (off ? ';transition:none' : '') : (off ? 'transition:none' : '')
-      };
+      v['t' + i] = { enter: () => this.setState({ hover: i }), lift: h === i ? lifted : '' };
     }
     return v;
   }

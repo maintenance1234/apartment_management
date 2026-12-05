@@ -2,32 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Complaints</title>
+<title>Complaints · Niket</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Noto+Sans+Devanagari:wght@600&family=Instrument+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@1,500&family=Space+Mono:wght@400;700&family=Yellowtail&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F4F6FF;color:#101A4A;font-family:'Instrument Sans',sans-serif;font-size:15px}
-a.x,a.back{color:#1736D6;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:text-decoration-thickness .15s}
+a.x,a.back{color:#1736D6;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 a.x:hover,a.back:hover{text-decoration-thickness:2px}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-weight:500;font-size:12px;color:#4A5486;padding:0 16px 10px 0;border-bottom:1px solid #101A4A}
 td{padding:14px 16px 14px 0;border-bottom:1px solid color-mix(in oklch,#101A4A 14%,#F4F6FF);vertical-align:top}
 .st{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.d{width:8px;height:8px;border-radius:50%}
-.btn{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:#1736D6;color:#F4F6FF;font:inherit;font-weight:600;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
-.btn:hover{transform:translateY(-1px)}
+.d{width:8px;height:8px;border-radius:50%;flex:none}
+.btn{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:#1736D6;color:#F4F6FF;font:inherit;font-weight:600;cursor:pointer}
 .ghost{min-height:40px;padding:0 16px;border:1px solid color-mix(in oklch,#101A4A 30%,#F4F6FF);border-radius:99px;background:transparent;color:#101A4A;font:inherit;font-weight:500;cursor:pointer}
 .ghost:hover{border-color:#101A4A}
+.link{background:none;border:0;padding:0;font:inherit;color:#1736D6;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #1736D6;outline-offset:2px}
 h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4A5486}
-input,select{font:inherit;min-height:40px;border:1px solid color-mix(in oklch,#101A4A 25%,#F4F6FF);border-radius:8px;background:#F4F6FF;color:#101A4A;padding:0 12px}
+input,select{font:inherit;min-height:40px;border:1px solid color-mix(in oklch,#101A4A 25%,#F4F6FF);border-radius:8px;background:#F4F6FF;color:#101A4A;padding:0 12px;box-sizing:border-box}
 label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#4A5486}
+.panel{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;padding:20px 0;margin-bottom:32px;border-top:1px solid #101A4A;border-bottom:1px solid color-mix(in oklch,#101A4A 14%,#F4F6FF)}
+.err{margin:0;font-size:13px;color:#D23A2A}
+.ok{margin:0;font-size:13px;color:#16875B}
 .cover{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .cover:hover{transform:translateY(-6px) rotate(-1.5deg)}
-@media (prefers-reduced-motion: reduce){.cover,.btn{transition:none}}
+@media (prefers-reduced-motion: reduce){.cover{transition:none}}
 </style>
 </helmet>
 <div style="max-width: 1200px; margin: 0 auto; padding: 0 40px 96px; display: flex; flex-direction: column">
@@ -36,45 +40,105 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#4A5486}
     <span style="font-size: 12px; letter-spacing: .08em; color: #4A5486">TRACK 01 · MVP</span>
   </header>
   <section style="display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; padding-bottom: 56px">
-    <div class="cover" style="flex: 0 0 auto; width: 168px; height: 168px; background: #1736D6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 30px -18px color-mix(in oklch,#1736D6 70%,black)">
-      <svg viewBox="0 0 100 100" width="92" height="92" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18h72a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H44l-18 16V70H14a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6z"/><path d="M50 30v20"/><circle cx="50" cy="60" r="2.5" fill="currentColor"/></svg>
+    <div class="cover" aria-hidden="true" style="flex: 0 0 auto; width: 168px; height: 168px; background: #1736D6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 30px -18px color-mix(in oklch,#1736D6 70%,black)">
+      <svg viewBox="0 0 100 100" width="92" height="92" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18h72a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H44l-18 16V70H14a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6z"/><path d="M50 30v20"/><circle cx="50" cy="60" r="2.5" fill="currentColor"/></svg>
     </div>
     <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px">
       <h1 style="margin: 0; font-family:'Instrument Sans',sans-serif;font-weight:400;letter-spacing:-.04em; font-size: clamp(52px, 7vw, 96px); line-height: .95; color: #1736D6">Complaints</h1>
       <p style="margin: 0; font-size: 19px; line-height: 1.45; max-width: 560px">Every issue in the building, from first report to closed.</p>
     </div>
-    <div style="flex: 0 0 auto"><button type="button" class="btn">Log complaint</button></div>
+    <div style="flex: 0 0 auto"><button type="button" class="btn" onClick="{{toggleForm}}" aria-expanded="{{formOpenStr}}">Log complaint</button></div>
   </section>
-  <p style="margin: 0 0 56px; padding-top: 18px; border-top: 1px solid #101A4A; font-size: 14px; color: #4A5486; max-width: 820px; line-height: 1.6">Uses resident and flat from <a class="x" href="Residents.dc.html">Residents</a>, categories and SLA from <a class="x" href="Settings.dc.html">Settings</a>. Sends work orders to <a class="x" href="Vendors.dc.html">Vendors and staff</a>.</p>
+  <p style="margin: 0 0 40px; padding-top: 18px; border-top: 1px solid #101A4A; font-size: 14px; color: #4A5486; max-width: 820px; line-height: 1.6">Uses resident and flat from <a class="x" href="Residents.dc.html">Residents</a>, categories and SLA from <a class="x" href="Settings.dc.html">Settings</a>. Sends work orders to <a class="x" href="Vendors.dc.html">Vendors and staff</a>.</p>
   
+<sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}">
+  <form class="panel" onSubmit="{{submitNew}}">
+    <label style="flex: 2 1 280px">Issue<input type="text" maxlength="120" required value="{{fIssue}}" onInput="{{setIssue}}" placeholder="What's wrong?"></label>
+    <label style="flex: 1 1 180px">Location<input type="text" maxlength="40" required value="{{fLoc}}" onInput="{{setLoc}}" placeholder="Flat or common area"></label>
+    <label>Block<select value="{{fBlock}}" onChange="{{setFBlock}}"><option value="A">A</option><option value="B">B</option></select></label>
+    <button type="submit" class="btn">Add complaint</button><button type="button" class="ghost" onClick="{{toggleForm}}">Cancel</button>
+    <sc-if value="{{fErr}}" hint-placeholder-val="{{ false }}"><p class="err" role="alert" style="flex-basis: 100%">{{fErr}}</p></sc-if>
+  </form>
+</sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 28px">
-  <label>Status<select><option>All open</option><option>Unassigned</option><option>Overdue</option></select></label>
-  <label>Block<select><option>All</option><option>A</option><option>B</option></select></label>
-  <label>Search<input type="search" placeholder="Ticket, flat, issue"></label>
+  <label>Status<select value="{{fStatus}}" onChange="{{setStatus}}"><option value="open">All open</option><option value="unassigned">Unassigned</option><option value="overdue">Overdue</option><option value="all">All</option></select></label>
+  <label>Block<select value="{{fBlk}}" onChange="{{setBlk}}"><option value="all">All</option><option value="A">A</option><option value="B">B</option></select></label>
+  <label>Search<input type="search" maxlength="60" value="{{q}}" onInput="{{setQ}}" placeholder="Ticket, flat, issue"></label>
+  <span style="font-size: 13px; color: #4A5486; padding-bottom: 10px" aria-live="polite">{{countText}}</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start">
   <div style="flex: 999 1 560px; min-width: 0; overflow-x: auto"><table>
     <thead><tr><th>Ticket</th><th>Issue</th><th>Location</th><th>Assignee</th><th>Status</th><th>SLA</th></tr></thead>
     <tbody>
-      <tr><td>C-1042</td><td><strong style="font-weight: 600">Lift stuck at 3rd floor</strong><div style="font-size: 13px; color: #4A5486">+4 me too</div></td><td>Block A lift</td><td>Otis Lifts</td><td><span class="st"><span class="d" style="background:#2A5BD7"></span>In progress</span></td><td style="color: #D23A2A; font-weight: 600">6 h over</td></tr>
-      <tr><td>C-1041</td><td>Water leak in parking</td><td>Basement P1</td><td>Suresh (plumber)</td><td><span class="st"><span class="d" style="background:#2A5BD7"></span>Assigned</span></td><td>4 h left</td></tr>
-      <tr><td>C-1039</td><td>Corridor light not working</td><td>B-304</td><td>—</td><td><span class="st"><span class="d" style="background:#D23A2A"></span>Unassigned</span></td><td style="color: #D23A2A; font-weight: 600">1 d over</td></tr>
-      <tr><td>C-1036</td><td>Garbage not collected</td><td>Block B</td><td>Housekeeping</td><td><span class="st"><span class="d" style="background:#16875B"></span>Resolved</span></td><td>Met</td></tr>
-    </tbody></table></div>
-  <aside style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 20px">
-    <h2>Selected · C-1042</h2>
-    <p style="margin: 0; font-size: 22px; line-height: 1.3">Lift stuck at 3rd floor</p>
-    <p style="margin: 0; font-size: 14px; color: #4A5486">Raised by <a class="x" href="Residents.dc.html">Priya Nair, A-302</a> · High priority · Due 4 Dec, 6 pm</p>
-    <ol style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px"><li>Submitted · 4 Dec, 9:10 am</li><li>Assigned to Otis Lifts by Ravi · 9:40 am</li><li>Work order <a class="x" href="Vendors.dc.html">WO-211</a> created · 9:42 am</li></ol>
-    <label>Internal note, committee only<input type="text" placeholder="Add a note residents won't see"></label>
-    <div style="display: flex; gap: 10px; flex-wrap: wrap"><button type="button" class="ghost">Update resident</button><button type="button" class="ghost">Resolve</button></div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+        <tr style="{{r.rowStyle}}"><td><button type="button" class="link" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}">{{r.id}}</button></td><td>{{r.issue}}<div style="font-size: 13px; color: #4A5486">{{r.meToo}}</div></td><td>{{r.loc}}</td><td>{{r.assignee}}</td><td><span class="st"><span class="d" style="{{r.dot}}"></span>{{r.status}}</span></td><td style="{{r.slaStyle}}">{{r.sla}}</td></tr>
+      </sc-for>
+    </tbody></table>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="color: #4A5486">No complaints match these filters.</p></sc-if>
+  </div>
+  <aside style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 18px" aria-live="polite">
+    <h2>Selected · {{sel.id}}</h2>
+    <p style="margin: 0; font-size: 22px; line-height: 1.3">{{sel.issue}}</p>
+    <p style="margin: 0; font-size: 14px; color: #4A5486">Raised by <a class="x" href="Residents.dc.html">{{sel.by}}</a> · {{sel.status}}</p>
+    <ol style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+      <sc-for list="{{sel.log}}" as="e" hint-placeholder-count="3"><li>{{e.text}}<sc-if value="{{e.wo}}" hint-placeholder-val="{{ false }}"> · <a class="x" href="Vendors.dc.html">{{e.wo}}</a></sc-if></li></sc-for>
+    </ol>
+    <label>Internal note, committee only<input type="text" maxlength="200" value="{{note}}" onInput="{{setNote}}" placeholder="Add a note residents won't see"></label>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap"><button type="button" class="ghost" onClick="{{addNote}}">Save note</button><button type="button" class="ghost" onClick="{{updateResident}}">Update resident</button><button type="button" class="ghost" onClick="{{resolve}}">Resolve</button></div>
   </aside>
 </div>
   <footer style="display: flex; justify-content: space-between; gap: 24px; margin-top: 96px; padding-top: 24px; border-top: 1px solid #101A4A"><a href="Landing.dc.html" style="color: #101A4A; text-decoration: none; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #4A5486">← Back to</span><span style="font-size: 22px; font-weight: 500">The shelf</span></a><a href="Maintenance.dc.html" style="color: #101A4A; text-decoration: none; display: flex; flex-direction: column; gap: 4px; text-align: right"><span style="font-size: 12px; color: #4A5486">Next track →</span><span style="font-size: 22px; font-weight: 500">Maintenance</span></a></footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
-class Component extends DCLogic { renderVals() { return {}; } }
+class Component extends DCLogic {
+  constructor(p) { super(p);
+    this.state = { tickets: [
+      { id: 'C-1042', issue: 'Lift stuck at 3rd floor', meToo: 4, loc: 'Block A lift', block: 'A', assignee: 'Otis Lifts', status: 'In progress', sla: '6 h over', over: true, by: 'Priya Nair, A-302',
+        log: [{ text: 'Submitted · 4 Dec, 9:10 am' }, { text: 'Assigned to Otis Lifts by Ravi · 9:40 am' }, { text: 'Work order created · 9:42 am', wo: 'WO-211' }] },
+      { id: 'C-1041', issue: 'Water leak in parking', meToo: 0, loc: 'Basement P1', block: 'B', assignee: 'Suresh (plumber)', status: 'Assigned', sla: '4 h left', over: false, by: 'Arjun Rao, B-304', log: [{ text: 'Submitted · 4 Dec, 8:02 am' }, { text: 'Assigned to Suresh · 8:30 am' }] },
+      { id: 'C-1039', issue: 'Corridor light not working', meToo: 0, loc: 'B-304', block: 'B', assignee: '—', status: 'Unassigned', sla: '1 d over', over: true, by: 'Arjun Rao, B-304', log: [{ text: 'Submitted · 3 Dec, 7:15 pm' }] },
+      { id: 'C-1036', issue: 'Garbage not collected', meToo: 0, loc: 'Block B', block: 'B', assignee: 'Housekeeping', status: 'Resolved', sla: 'Met', over: false, by: 'Leela Menon, B-110', log: [{ text: 'Submitted · 1 Dec' }, { text: 'Resolved · 2 Dec' }] }
+    ], sel: 'C-1042', fStatus: 'open', fBlk: 'all', q: '', note: '', formOpen: false, fIssue: '', fLoc: '', fBlock: 'A', fErr: '', next: 1043 };
+  }
+  update(id, fn) { this.setState({ tickets: this.state.tickets.map(t => t.id === id ? fn(t) : t) }); }
+  renderVals() {
+    const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, n);
+    const s = this.state, q = s.q.toLowerCase();
+    const dot = st => 'background:' + (st === 'Resolved' ? '#16875B' : st === 'Unassigned' ? '#D23A2A' : '#2A5BD7');
+    const list = s.tickets.filter(t => (s.fStatus === 'all' || (s.fStatus === 'open' && t.status !== 'Resolved') || (s.fStatus === 'unassigned' && t.status === 'Unassigned') || (s.fStatus === 'overdue' && t.over && t.status !== 'Resolved'))
+      && (s.fBlk === 'all' || t.block === s.fBlk) && (!q || (t.id + ' ' + t.issue + ' ' + t.loc).toLowerCase().includes(q)));
+    const cur = s.tickets.find(t => t.id === s.sel) || s.tickets[0];
+    const stamp = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+    return {
+      rows: list.map(t => ({ ...t, meToo: t.meToo ? '+' + t.meToo + ' me too' : '', dot: dot(t.status), pressed: t.id === cur.id ? 'true' : 'false',
+        rowStyle: t.id === cur.id ? 'background:color-mix(in oklch,#1736D6 7%,#F4F6FF)' : '', slaStyle: t.over && t.status !== 'Resolved' ? 'color:#D23A2A;font-weight:600' : '',
+        pick: () => this.setState({ sel: t.id }) })),
+      empty: list.length === 0,
+      countText: list.length + (list.length === 1 ? ' complaint' : ' complaints'),
+      sel: { ...cur, resolved: cur.status === 'Resolved' },
+      fStatus: s.fStatus, fBlk: s.fBlk, q: s.q, note: s.note,
+      setStatus: e => this.setState({ fStatus: e.target.value }),
+      setBlk: e => this.setState({ fBlk: e.target.value }),
+      setQ: e => this.setState({ q: clean(e.target.value, 60) }),
+      setNote: e => this.setState({ note: e.target.value.slice(0, 200) }),
+      addNote: () => { const n = clean(s.note, 200); if (!n) return; this.update(cur.id, t => ({ ...t, log: [...t.log, { text: 'Internal note: ' + n + ' · ' + stamp() }] })); this.setState({ note: '' }); },
+      updateResident: () => this.update(cur.id, t => ({ ...t, log: [...t.log, { text: 'Status update sent to resident · ' + stamp() }] })),
+      resolve: () => cur.status === 'Resolved' ? null : this.update(cur.id, t => ({ ...t, status: 'Resolved', sla: 'Met', over: false, log: [...t.log, { text: 'Resolved · ' + stamp() }] })),
+      formOpen: s.formOpen, formOpenStr: s.formOpen ? 'true' : 'false',
+      toggleForm: () => this.setState({ formOpen: !s.formOpen, fErr: '' }),
+      fIssue: s.fIssue, fLoc: s.fLoc, fBlock: s.fBlock, fErr: s.fErr,
+      setIssue: e => this.setState({ fIssue: e.target.value.slice(0, 120) }),
+      setLoc: e => this.setState({ fLoc: e.target.value.slice(0, 40) }),
+      setFBlock: e => this.setState({ fBlock: e.target.value === 'B' ? 'B' : 'A' }),
+      submitNew: e => { e.preventDefault(); const issue = clean(s.fIssue, 120), loc = clean(s.fLoc, 40);
+        if (issue.length < 4 || !loc) { this.setState({ fErr: 'Describe the issue (at least 4 characters) and give a location.' }); return; }
+        const id = 'C-' + s.next;
+        this.setState({ tickets: [{ id, issue, meToo: 0, loc, block: s.fBlock, assignee: '—', status: 'Unassigned', sla: '24 h left', over: false, by: 'Logged by committee', log: [{ text: 'Logged by committee · ' + stamp() }] }, ...s.tickets],
+          sel: id, next: s.next + 1, formOpen: false, fIssue: '', fLoc: '', fErr: '', fStatus: 'open', fBlk: 'all', q: '' }); }
+    };
+  }
+}
 </script>
 </body>
 </html>
