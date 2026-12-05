@@ -1,0 +1,23 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Complaints.dc.html": {"expand": "fill", "h": 1100, "is_interactive": true, "page": "page-1", "title": "Complaints", "w": 1440, "x": 0, "y": 2240},
+    "Documents.dc.html": {"expand": "fill", "h": 1100, "is_interactive": true, "page": "page-1", "title": "Documents", "w": 1440, "x": 0, "y": 4720},
+    "Finance.dc.html": {"expand": "fill", "h": 1100, "is_interactive": true, "page": "page-1", "title": "Finance", "w": 1440, "x": 0, "y": 3480},
+    "Landing.dc.html": {"expand": "fill", "h": 1000, "is_interactive": true, "page": "page-1", "title": "Landing page", "w": 1440, "x": 0, "y": 1120},
+    "Maintenance.dc.html": {"expand": "fill", "h": 1100, "is_interactive": true, "page": "page-1", "title": "Maintenance", "w": 1440, "x": 1520, "y": 2240},
+    "Meetings.dc.html": {"expand": "fill", "h": 1100, "is_interactive": true, "page": "page-1", "title": "Meetings", "w": 1440, "x": 3040, "y": 3480},
+    "Notices.dc.html": {"expand": "fill", "h": 1100, "is_interactive": true, "page": "page-1", "title": "Notices", "w": 1440, "x": 1520, "y": 3480},
+    "Residents.dc.html": {"expand": "fill", "h": 1100, "is_interactive": true, "page": "page-1", "title": "Residents", "w": 1440, "x": 1520, "y": 4720},
+    "Settings.dc.html": {"expand": "fill", "h": 1100, "is_interactive": true, "page": "page-1", "title": "Settings", "w": 1440, "x": 3040, "y": 4720},
+    "Vendors.dc.html": {"expand": "fill", "h": 1100, "is_interactive": true, "page": "page-1", "title": "Vendors and staff", "w": 1440, "x": 3040, "y": 2240}
+  },
+  "createdOnFiles": {"at": "2026-12-05T17:43:12.991Z", "v": 1},
+  "designSystems": [],
+  "launch": {"file": "Landing.dc.html", "view": "focused"},
+  "notes": {},
+  "order": ["Landing.dc.html", "Complaints.dc.html", "Maintenance.dc.html", "Vendors.dc.html", "Finance.dc.html", "Notices.dc.html", "Meetings.dc.html", "Documents.dc.html", "Residents.dc.html", "Settings.dc.html"],
+  "pages": [{"id": "page-1", "name": "Page 1"}],
+  "title": "Apartment management dashboard wireframe"
+}

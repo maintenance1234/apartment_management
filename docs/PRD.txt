@@ -1,0 +1,1912 @@
+PRODUCT REQUIREMENTS DOCUMENT
+
+Apartment Management
+Platform
+
+A web-first operating system for self-managed small and medium residential communities
+
+PRODUCT VISION
+
+Make apartment administration clear, accountable and easy to operate - without requiring every community to run a complex enterprise system.
+
+DOCUMENT CONTROL	DETAIL
+
+Version	1.0 - Initial product definition
+
+Date	03 December 2026
+
+Status	Working draft for founding team review Multi-tenant, web-first apartment/community management SaaS
+
+Product type
+
+Self-managed small and medium apartment associations in India
+
+Initial market hypothesis
+
+Complaint and maintenance workflow + committee dashboard
+
+Primary first release
+
+Student founding team - product discovery and MVP planning
+
+Prepared for
+
+Important: This PRD translates the team's current concept into a buildable specification. Market assumptions, pricing, legal obligations and customer demand must be validated with real apartment associations before launch.
+
+Document guide
+
+SECTION	CONTENTS
+
+Problem, product vision, target customer and value proposition
+
+1. Executive summary
+
+2. Goals and success measures	Objectives, non-goals and measurable outcomes
+
+3. Users and permissions	Personas, roles and access boundaries
+
+4. Product scope and release plan	MVP, later releases and explicit exclusions
+
+5. Functional requirements	Detailed feature specifications by module
+
+6. Core workflows	End-to-end journeys and acceptance criteria
+
+7. AI requirements and safeguards	AI capabilities, human review and safety controls
+
+8. Non-functional requirements	Security, reliability, accessibility and performance
+
+9. Data and system design	Core entities, tenancy model and architecture
+
+10. Integrations and notifications	External services and channel strategy
+
+11. Analytics and reporting	Product, operational and business metrics
+
+12. Pilot and rollout	Validation, onboarding, support and release gates
+
+13. Risks and open decisions	Key risks, assumptions and questions to validate
+
+Appendix	Glossary and MVP launch checklist
+
+How to use this document
+
+Treat requirements marked P0 / Must as the first build target. P1 / Should items are important but can follow the first usable pilot. P2 / Could and Later items belong in the product backlog, not the initial sprint plan.
+
+1. Executive summary
+
+1.1 Product summary
+
+The Apartment Management Platform is a multi-tenant web application that helps self-managed residential associations coordinate residents, complaints, maintenance tasks, announcements, meetings, vendors, shared facilities and records. It gives each stakeholder a role-appropriate experience while keeping operational information in one controlled place.
+
+The initial product should solve one high-frequency problem particularly well: ensuring that resident complaints and maintenance requests are captured, assigned, tracked, followed up and closed with a visible history. A small committee should be able to run this workflow without needing a full-time property manager or requiring every resident to install a separate mobile application.
+
+1.2 Problem statement
+
+In some small and medium apartment communities, administration is handled by volunteer committee members who also have jobs and other responsibilities. Information can be fragmented across calls, WhatsApp groups, spreadsheets, paper registers and personal memory. This can lead to lost requests, unclear ownership, delayed follow-ups, repeated conversations and disagreement about what was reported or decided.
+
+The product hypothesis is that a lightweight, easy-to-adopt platform with clear records and reminders can reduce administrative friction and improve accountability. AI may help with categorisation, translation, summarisation and drafting, but the underlying value is dependable workflow management.
+
+1.3 Target customer
+
+Primary buyer: the apartment association / owners association / residents welfare association (RWA), acting through an authorised committee or office bearer.
+
+
+
+Initial segment: small and medium communities that manage at least some administration themselves and do not have a dedicated professional management operator. Exact flat-count boundaries should be discovered during interviews rather than assumed.
+
+
+
+Initial users: committee members, residents, maintenance staff and, where relevant, security personnel.
+
+
+
+1.4 Value proposition
+
+STAKEHOLDER	PROMISED VALUE
+
+A single place to see issues, ownership, deadlines, decisions and pending work.
+
+Committee
+
+A simple way to raise requests, receive updates and understand progress.
+
+Residents
+
+Clear assigned tasks, priority, location, due date and completion instructions.
+
+Maintenance staff
+
+More organised records and reports as financial modules are introduced.
+
+Treasurer / finance role
+
+Better continuity when committee roles change and fewer decisions depend on personal memory.
+
+Association as a whole
+
+2. Goals, principles and success measures
+
+2.1 Product goals
+
+Centralise operational requests and records that are currently scattered across informal channels. Make responsibility visible: every complaint or task should have an owner, status and next action. Reduce avoidable follow-up work through reminders, queues and summaries.
+
+
+
+
+
+
+
+
+
+Be usable on a phone browser, especially for residents and on-site staff.
+
+Offer a gradual adoption path: associations can start with one module and add others when they see value. Use AI only where it measurably reduces effort without removing accountable human decisions.
+
+Build a secure multi-community foundation so each association has strict data separation.
+
+2.2 Product principles
+
+PRINCIPLE	PRODUCT IMPLICATION
+
+Prefer short workflows and clear language over dense enterprise dashboards.
+
+Simple before comprehensive
+
+Residents should be able to submit a complaint through a
+
+Web-first access	browser link; an app install must not be required for the MVP.
+
+AI may assist but authorised people own approvals, financial actions, disputes and official communication.
+
+Human accountability
+
+Show who created, assigned, updated or closed a record and when.
+
+Transparent records
+
+Collect only necessary information and restrict access by role and community.
+
+Privacy by default
+
+Do not force a small association to configure every feature before it can use complaints.
+
+Modular adoption
+
+Associations should be able to retrieve their own records in practical formats.
+
+Export and portability
+
+2.3 Success measures
+
+Set a baseline during each pilot. The following are proposed measures, not guaranteed outcomes or pre-existing benchmarks.
+
+METRIC	WHAT TO MEASURE	INITIAL PILOT SIGNAL
+
+Association completes setup and submits	At least one committee admin and one
+
+Activation
+
+its first real test or approved request.	resident use the workflow.
+
+Weekly active committee users and	Repeated use across multiple weeks, not
+
+Adoption
+
+resident submissions.	only launch-day activity.
+
+Share of complaints with category,	Most active requests have an owner and
+
+Workflow completeness
+
+assignee, status and closure outcome.	current status.
+
+Overdue and unassigned issues visible to	Committee can identify what needs action
+
+Follow-up visibility
+
+committee.	without searching chats.
+
+Time from submission to first meaningful	Trend can be measured consistently and
+
+Time to first response
+
+acknowledgement.	reviewed by association.
+
+Time from submission to closure,	Baseline is established; avoid claiming
+
+Resolution cycle
+
+segmented by issue category.	improvement without comparison.
+
+Association continues using the platform	Committee confirms continuing value and
+
+Retention
+
+after the pilot period.	agrees on next-step scope.
+
+METRIC	WHAT TO MEASURE	INITIAL PILOT SIGNAL
+
+Decision-maker agrees to a paid
+
+Evidence of a real budget / purchase path, not only positive feedback.
+
+Willingness to pay	continuation or a defined purchasing
+discussion.
+
+2.4 Non-goals for the initial product
+
+Replace a professional property-management company or accounting system in every scenario. Build a full ERP, payroll system, banking platform or legal-compliance engine in the first release.
+
+
+
+
+
+
+
+
+Make AI the decision-maker for disputes, penalties, payments, resident verification or security incidents. Require residents to install a native Android or iOS app.
+
+Integrate with CCTV, facial recognition or biometric identity systems.
+
+Support every apartment policy variation before validating the core workflows.
+
+3. Users, personas and permissions
+
+3.1 Primary personas
+
+PERSONA	NEEDS / CONTEXT	KEY JOBS
+
+Busy volunteer; coordinates day-to-day	View all authorised issues, assign work,
+
+Committee administrator / secretary	administration; needs clear ownership	publish notices, record decisions, manage
+
+and continuity.	users.
+
+Responsible for association financial	Review bills, payments, expenses, receipts
+
+Treasurer	records; needs accurate, reviewable	and financial reports when module is
+
+entries.	enabled.
+
+Raise and track complaints, read notices,
+
+Wants a simple, predictable way to
+communicate with the committee.
+
+Resident / owner	view permitted documents and book facilities.
+
+Raise issues, receive relevant notices,
+
+May use resident services but may have
+different rights from a flat owner.
+
+Tenant	manage own profile and permitted bookings.
+
+May have limited digital experience and	See assigned tasks, update progress, add
+
+Maintenance staff
+
+primarily uses a phone.	notes/photos and submit completion.
+
+Needs a fast, focused entry log workflow if Record visitors, check approvals and log
+
+Security guard
+
+security module is enabled.	incidents within assigned permissions.
+
+View work order details and submit quote
+
+External party; should receive only
+information required for an assigned job.
+
+Vendor / service provider	or completion evidence if access is granted.
+
+Create tenant spaces, support onboarding, manage subscription status and platform health without unrestricted access to community data.
+
+Platform operator	The startup support / operations team.
+
+3.2 Role and permission model
+
+Access must be permission-based, not merely based on which menu is visible. Enforce permissions on the server and database for every read and write operation.
+
+RESTRICTED / NOT ALLOWED BY DEFAULT
+
+ROLE	DEFAULT ACCESS
+
+No routine access to resident complaints, identity documents, financial records or
+
+Tenant provisioning, subscription and
+platform configuration, support metadata.
+
+Platform super admin	private content. Any exceptional support access must be authorised, scoped and audited.
+
+Association settings, residents, complaints,
+
+Cannot approve own high-risk financial action if segregation of duties is configured.
+
+Association admin / secretary	notices, meetings, staff/vendors and
+permitted reports.
+
+Financial records, bills, receipts, expenses	No access to unrelated private complaint
+
+Treasurer
+
+and financial reports.	details unless separately granted.
+
+Assigned operational modules and	No unrestricted access to sensitive personal
+
+Committee member
+
+committee-level views.	or financial information.
+
+Cannot browse other residents' private data,
+
+Own profile, own submissions, notices and
+community features released to residents.
+
+Resident / owner	edit association records or view restricted financial details.
+
+Own profile, own submissions, relevant	Cannot change ownership, association
+
+Tenant
+
+notices and permitted facilities.	settings or owner-only records.
+
+Tasks explicitly assigned to them and
+
+Cannot access resident directory, financial records or committee discussions.
+
+Maintenance staff	minimal location/contact details needed to
+complete work.
+
+RESTRICTED / NOT ALLOWED BY DEFAULT
+
+ROLE	DEFAULT ACCESS
+
+Visitor and gate workflows, relevant	Cannot browse financial records or
+
+Security staff
+
+approvals and incident forms.	unrelated resident complaint history.
+
+Only work orders or quotation requests	No access to the general resident directory or
+
+Vendor
+
+explicitly shared with that vendor.	other vendors' data.
+
+Permission design rule
+
+Create a permission matrix and test it before pilot. Hiding a button is not security. A user must not be able to access another association by changing an ID in a URL or API request.
+
+4. Product scope and release strategy
+
+4.1 Release overview
+
+RELEASE	SCOPE	EXIT CONDITION
+
+Authentication, association setup, residents
+and flats, complaint intake, assignment,
+status tracking, comments, notifications,
+notices, committee overview, basic reports,
+audit trail. AI categorisation/summarisation
+optional after core workflow works.
+
+One association can use the workflow with real users; access controls and data
+
+MVP / Pilot	separation pass tests; critical bugs resolved; association agrees to continue or gives structured feedback.
+
+Document repository, meeting records and
+
+action items, staff/vendor directory, task	Pilot users repeatedly use the additional
+
+Release 1.1
+
+scheduling, multilingual interface, improved	workflows and permissions are validated.
+
+analytics.
+
+Maintenance billing, expense tracking,	Accounting rules are reviewed with a
+
+Release 1.2	invoices, receipts, financial exports and	qualified user; audit and reconciliation
+
+optional payment-provider integration.	controls are in place.
+
+Visitor management, delivery logs, facility
+
+bookings, asset registry, recurring	Customer evidence supports the feature;
+
+Release 2+	maintenance, multi-property admin,	operational and privacy costs are
+
+advanced AI assistant and native apps if	understood.
+
+justified.
+
+4.2 MVP priority definitions
+
+PRIORITY	MEANING	RULE
+
+P0 - Must	Required for a usable, safe pilot.	Do not launch the pilot without it.
+
+Add after the core workflow is stable or if a pilot customer requires it.
+
+P1 - Should	High value but can follow the first pilot.
+
+Only build when validated demand and team capacity exist.
+
+P2 - Could	Useful enhancement.
+
+Later	Long-term platform capability.
+
+Do not include in MVP estimation.
+
+4.3 MVP in-scope features
+
+Association onboarding and configuration: community name, blocks, flats, basic settings and admin invitation.
+
+
+
+Authentication and role-based access for committee members and residents; staff role can be enabled with limited permissions.
+
+
+
+Resident and flat directory with owner/tenant relationship and approval status.
+
+
+
+
+Complaint intake through responsive web form, including category, description, location/flat, optional attachment and consent notice.
+
+Complaint dashboard with filters, assignment, priority, status, due date, internal notes and resident-visible updates.
+
+
+
+Email or in-app notifications for submission, assignment, status changes and overdue items; channel selection is configurable.
+
+
+
+Notice board for committee-approved announcements.
+
+
+
+
+
+
+Basic activity/audit history and CSV export of relevant operational records.
+
+Basic dashboard counts: open, unassigned, overdue, in-progress and recently closed.
+
+AI category suggestion and summary only as an optional assistive feature after the non-AI workflow works.
+
+4.4 Explicitly out of MVP scope
+
+Online payment collection and bank connectivity.
+
+
+
+
+
+
+
+
+
+
+Full double-entry accounting, statutory filings or audit certification.
+Visitor management, CCTV, biometric or facial-recognition integrations.
+Native mobile applications; use responsive web / PWA-ready design first.
+Automatic legal interpretation of apartment bylaws.
+
+Public resident discussion forum or unmoderated chat.
+Automated penalty, dispute or fault decisions.
+
+AI actions that send notices, approve work or change financial records without human confirmation.
+
+5. Functional requirements
+
+Requirements below describe the target platform. Priorities indicate when each capability should be considered. Unless specified otherwise, all community records must be scoped to the active association and protected by server-side authorization.
+
+5.1 Association setup and multi-tenancy
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Create association workspace: name,
+
+address at city/locality level, timezone,	Workspace receives a unique tenant ID.
+
+SET-01 / P0
+
+contact email and configurable basic	Required fields are validated.
+
+details.
+
+Flat identifiers are unique within the association; duplicate creation is prevented.
+
+SET-02 / P0	Configure blocks, wings, floors and flats.
+
+Invitation is time-limited; activation is logged; expired invitations can be reissued.
+
+SET-03 / P0	Invite first association administrator.
+
+Admin can add, edit, disable categories;
+
+Configure resident-facing complaint
+categories.
+
+SET-04 / P0	historical complaints retain their original category label.
+
+Configure language, notification	Settings are visible to admins and changes
+
+SET-05 / P1
+
+preferences and escalation defaults.	are audited.
+
+Support multiple associations under one
+
+Data remains separated; the active association is explicit in the interface.
+
+SET-06 / P1	platform account, where a user is
+legitimately authorised.
+
+5.2 Identity, residents and flats
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Register resident with name, verified	A resident cannot access the community
+
+RES-01 / P0	contact method and association/flat	until verification/approval rules are
+
+relationship.	satisfied.
+
+Represent owners and tenants separately,	Owner and tenant permissions can differ;
+
+RES-02 / P0
+
+including occupancy start/end dates.	history is preserved after move-out.
+
+Association admin can approve, reject or
+
+Decision, actor, timestamp and reason are recorded.
+
+RES-03 / P0	request correction to a resident
+registration.
+
+Only authorised roles can view directory
+
+Maintain flat directory and occupancy
+status.
+
+RES-04 / P0	fields; sensitive fields are hidden from general residents.
+
+Add family members and emergency	Collect only necessary information; access
+
+RES-05 / P1
+
+contacts.	is restricted.
+
+Vehicle details are visible only to authorised roles and relevant workflows.
+
+RES-06 / P1	Register vehicles associated with a flat.
+
+Search results obey the viewer's permissions.
+
+RES-07 / P1	Search residents/flats by approved fields.
+
+Former residents lose active access at the
+
+Record move-in/move-out and retain an
+authorised history.
+
+RES-08 / P1	configured end date; required records remain subject to retention policy.
+
+5.3 Complaints and maintenance helpdesk
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Resident submits complaint with
+
+title/description, category, block/flat or	Submission creates unique ticket ID and
+
+CMP-01 / P0
+
+common area, optional photo and	timestamp; resident sees confirmation.
+
+preferred contact.
+
+Queue supports status, priority, category, date, block and assignee filters.
+
+CMP-02 / P0	Committee views a queue of complaints.
+
+Authorised member assigns complaint to
+
+Assignee receives notification; assignment and history are recorded.
+
+CMP-03 / P0	a staff member or responsible committee
+member.
+
+Update status: Open, Assigned, In
+
+Only permitted roles can make transitions; status history is immutable.
+
+CMP-04 / P0	Progress, Waiting on Resident/Vendor,
+Resolved, Closed, Reopened.
+
+Priority meaning is documented; changing priority is logged.
+
+CMP-05 / P0	Set priority and target date.
+
+Internal notes are never exposed to
+
+Add internal notes separately from
+resident-visible updates.
+
+CMP-06 / P0	residents or vendors through API responses.
+
+Resident sees current status and	Only resident-visible messages and status
+
+CMP-07 / P0
+
+permitted timeline.	events are shown.
+
+Resident may request reopening or	Reopen request is recorded; authorised
+
+CMP-08 / P0
+
+indicate unresolved issue.	committee member decides next action.
+
+Closure requires a resolution note or
+
+Record resolution note and optional
+completion photo.
+
+CMP-09 / P0	configured reason; actor and timestamp are saved.
+
+Configure reminders and escalation for	Rules are configurable; repeat
+
+CMP-10 / P1
+
+overdue/unassigned tickets.	notifications are throttled and logged.
+
+Feedback is linked to ticket and is visible to authorised roles.
+
+CMP-11 / P1	Track feedback after resolution.
+
+Detect recurring issue patterns by	System presents patterns as informational
+
+CMP-12 / P1
+
+category/location/time.	signals, not definitive root-cause claims.
+
+5.4 Notices and communication
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Committee creates, previews and	Only authorised publisher can send; draft
+
+COM-01 / P0
+
+publishes a notice.	and published states are distinct.
+
+Target notice to all residents or approved	Audience preview appears before
+
+COM-02 / P0
+
+groups/blocks.	publication; recipient scope is logged.
+
+Residents view current notices and their	Only published, in-scope notices are
+
+COM-03 / P0
+
+attachments.	shown.
+
+Schedule notice for future publication or	Timezone is explicit; admin can cancel or
+
+COM-04 / P1
+
+expiry.	edit before publish.
+
+Delivery status is recorded where
+
+COM-05 / P1	Send notification via selected channels.	provider supports it; failure is visible to admin.
+
+Define question, audience, close date and
+
+COM-06 / P2	Polls and resident surveys.	whether results are anonymous; show results according to configured policy.
+
+Requires moderation tools, abuse
+
+Moderated discussion or community
+forum.
+
+COM-07 / P2	reporting and explicit community policy; not part of MVP.
+
+5.5 Meetings and decisions
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Create committee meeting with date,	Meeting visibility is limited to
+
+MTG-01 / P1
+
+agenda, attendees and attachments.	invited/authorised users.
+
+Minutes can be draft, reviewed and
+
+MTG-02 / P1	Record minutes and decisions.	approved; published version is timestamped.
+
+Convert decisions into action items with	Each action item has status and a link to
+
+MTG-03 / P1
+
+owner and due date.	the meeting record.
+
+Overdue actions appear in committee dashboard.
+
+MTG-04 / P1	Track follow-up actions across meetings.
+
+AI drafts minutes/action items from	Draft is clearly labelled and requires
+
+MTG-05 / P2
+
+supplied notes or authorised transcript.	human approval before publication.
+
+5.6 Finance and billing
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Charge rules and amount are configured
+
+Record maintenance charges and billing
+period.
+
+FIN-01 / P1	by authorised finance role; calculation is reviewable.
+
+Track payment status: unpaid, partial,
+
+Changes include reason, actor and timestamp.
+
+FIN-02 / P1	paid, waived/adjusted where policy
+permits.
+
+Receipt has unique reference and cannot be silently altered.
+
+FIN-03 / P1	Generate receipt for a recorded payment.
+
+Record income and expenses with
+
+Entries are auditable; edits are versioned or reversed, not erased.
+
+FIN-04 / P1	category, date, amount, payee/payer and
+supporting file.
+
+Totals reconcile to underlying entries; export is permission controlled.
+
+FIN-05 / P1	Produce period reports and export data.
+
+Extract invoice/receipt fields using AI or	Extracted values remain unverified until
+
+FIN-06 / P2
+
+OCR.	reviewed by authorised user.
+
+Use provider-hosted checkout/tokenisation; platform must not store card credentials. Payment status comes from verified provider callbacks.
+
+FIN-07 / P2	Integrate with payment service provider.
+
+Imported entries require review; no
+
+Support bank statement import and
+reconciliation assistance.
+
+FIN-08 / P2	automatic write-off or reconciliation without approval.
+
+5.7 Staff and vendor management
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Maintain staff directory and role-specific	Staff sees only their own tasks and
+
+OPS-01 / P1
+
+access.	necessary details.
+
+Create tasks independent of complaints,	Task owner and status are visible to
+
+OPS-02 / P1
+
+with assignee, due date and checklist.	authorised managers.
+
+Record staff task completion and	Completion note/time are stored; manager
+
+OPS-03 / P1
+
+evidence.	can reopen.
+
+Maintain vendor directory, services and	Only authorised committee roles can
+
+OPS-04 / P1
+
+contact details.	view/edit vendor contact details.
+
+Original quotation file is retained;
+
+OPS-05 / P1	Store quotations and compare key fields.	comparison is informational and human reviewed.
+
+Create work order and share minimum	Vendor access is scoped to the work order
+
+OPS-06 / P1
+
+required details with vendor.	and can be revoked.
+
+Track attendance, leave and recurring	Define policy and access before enabling
+
+OPS-07 / P2
+
+duties.	employee-related personal data.
+
+Track contracts, expiry dates and vendor	Reminders are configurable; ratings/notes
+
+OPS-08 / P2
+
+performance notes.	are internal and access controlled.
+
+5.8 Security and visitor management
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Register visitor entry/exit and visit	Collect minimum necessary data; define
+
+SEC-01 / P2
+
+purpose.	retention and authorised viewers.
+
+Approval is time-bound and linked to the intended flat.
+
+SEC-02 / P2	Resident pre-approves expected visitor.
+
+Use a limited workflow suitable for
+
+Record deliveries and service-person
+entries.
+
+SEC-03 / P2	security staff; avoid exposing unrelated resident details.
+
+Access is restricted; incident record
+
+SEC-04 / P2	Create security incident report.	includes author, time, location and review status.
+
+Requires threat modelling and operational testing before use.
+
+SEC-05 / Later	QR visitor pass or gate integration.
+
+Facial recognition, biometric identity or
+automated suspicion scoring.
+
+SEC-06 / Out of scope	Not planned for this product direction.
+
+5.9 Facilities and asset management
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Availability, capacity, timing and eligibility are configurable.
+
+FAC-01 / P2	List shared facilities and rules.
+
+Allow residents to request facility	Prevent conflicting bookings; cancellation
+
+FAC-02 / P2
+
+bookings.	and approval rules are clear.
+
+Maintain asset register for shared	Asset has unique reference, location,
+
+FAC-03 / P2
+
+equipment.	status and documentation.
+
+Schedule generates tasks with due dates and assigned role.
+
+FAC-04 / P2	Schedule recurring maintenance tasks.
+
+Track maintenance history for lifts,
+
+Records link to asset and work order where possible.
+
+FAC-05 / P2	pumps, generators, tanks and common
+areas.
+
+Only after sufficient reliable
+
+Sensor/IoT monitoring and predictive
+maintenance.
+
+FAC-06 / Later	history/sensor data and a validated use case exist.
+
+5.10 Documents, reports and knowledge
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Upload and organise approved association Document has category, access scope,
+
+DOC-01 / P1
+
+documents.	version, uploader and timestamp.
+
+Private committee documents are not accessible to general residents.
+
+DOC-02 / P1	Control document visibility by role/group.
+
+DOC-03 / P1	Search document title and metadata.
+
+Search results respect permissions.
+
+Exports include scope and generated
+
+Export complaint, task and activity
+reports to CSV/PDF.
+
+DOC-04 / P1	timestamp; sensitive fields are excluded unless permitted.
+
+Show source document and passage;
+
+Search within documents and retrieve
+relevant passages.
+
+DOC-05 / P2	answer “not found” when evidence is insufficient.
+
+Report cites source counts/records and is reviewed before being distributed as official communication.
+
+DOC-06 / P2	Generate monthly operational summary.
+
+5.11 Platform administration
+
+ID / PRIORITY	REQUIREMENT	ACCEPTANCE / NOTES
+
+Platform operator provisions association	Tenant actions are logged; operator access
+
+ADM-01 / P0
+
+workspaces and support contacts.	to customer content is restricted.
+
+Manage subscription plan, status and	Plan restrictions are enforced server-side
+
+ADM-02 / P1
+
+feature entitlements.	and communicated clearly.
+
+View platform health, error rates and	Operational telemetry excludes complaint
+
+ADM-03 / P1
+
+integration status.	text and unnecessary personal data.
+
+Provide scoped support access when	Access expires, is logged and is limited to
+
+ADM-04 / P1
+
+customer authorises it.	the support issue.
+
+Customer can retrieve data in defined formats before deletion/termination, subject to agreed retention and legal requirements.
+
+ADM-05 / P1	Allow association export and offboarding.
+
+6. Core workflows and acceptance criteria
+
+6.1 Resident raises a complaint
+
+1. Resident opens the association link and signs in or verifies access.
+
+2. Resident selects category and location (own flat or common area), describes the issue and optionally attaches a photo.
+
+3. System validates required fields and creates a ticket with a unique reference and timestamp.
+
+4. Resident receives confirmation and can revisit the ticket status.
+
+5. Committee queue displays the new ticket as Open / Unassigned.
+
+Acceptance criteria
+
+A valid submission creates exactly one ticket. The resident sees the ticket reference. An unauthorised user cannot submit on behalf of another flat unless delegated access is explicitly configured. Attachment types and size are validated. Duplicate submissions are not silently merged; the user can see if a similar request already exists.
+
+6.2 Committee assigns and tracks a complaint
+
+1. Committee member opens the queue and filters unassigned or overdue issues.
+
+2. Member reviews the description and permitted attachment, sets priority and assigns an owner.
+
+3. The assigned person receives a notification with only the information needed to act.
+
+4. Assignee updates status and adds progress notes; internal notes remain private.
+
+5. Resident receives status updates according to the association notification settings.
+
+6. On completion, assignee adds a resolution note and optional evidence.
+
+7. Committee closes the ticket or returns it for further work; resident may request reopening.
+
+Acceptance criteria
+
+Every assignment and status change records actor and time. Residents cannot view internal notes. Closed tickets remain searchable by authorised users. Reopening preserves the prior history rather than replacing it.
+
+6.3 Committee publishes a notice
+
+1. Authorised member creates a draft with title, body, attachment and audience.
+
+2. System shows an audience preview and publication channel options.
+
+3. Member previews and confirms publication.
+
+4. System records publisher, timestamp, audience and channel results where available.
+
+5. Residents in scope can view the published notice; other residents cannot access restricted notices.
+
+6.4 Resident onboarding
+
+1. Resident receives association invitation/link or starts registration from the approved entry point.
+
+2. Resident verifies contact method and selects/enters flat details.
+
+3. System checks for an existing flat/relationship and avoids duplicate active profiles.
+
+4. Association admin reviews and approves the request if required.
+
+5. Resident is assigned the correct role and sees only permitted features.
+
+6. Move-out or tenancy expiry disables relevant access according to association policy.
+
+6.5 MVP definition of done
+
+AREA	MVP EXIT CHECK
+
+Resident can submit, committee can assign, staff/assignee can update, and committee can close or reopen a complaint.
+
+Core flow
+
+Resident, committee admin and assigned staff have tested access boundaries; cross-association access tests pass.
+
+Permissions
+
+Ticket creation, assignment, status changes, notes and closure are attributable and timestamped.
+
+Audit
+
+Critical workflow notifications are sent or visibly marked failed; retry behaviour is defined.
+
+Notifications
+
+Primary workflows work on current mobile and desktop browsers at common screen sizes.
+
+Usability
+
+Backups, access control, secure transport, file validation and a tested restore procedure exist.
+
+Data safety
+
+Association admin has onboarding guide, support route, data policy and a clear rollback/offboarding path.
+
+Pilot readiness
+
+7. AI capabilities and safeguards
+
+7.1 AI product philosophy
+
+AI should reduce typing, searching and administrative effort. It should not become an opaque decision-maker. Every AI-generated result must be visibly labelled, reviewable and easy to correct. Critical workflows must remain usable if the AI provider is unavailable.
+
+7.2 Proposed AI use cases
+
+USE CASE	INPUT	OUTPUT	CONTROL
+
+User/committee confirms or
+
+Complaint text and selected	Suggested category and priority
+
+Complaint categorisation	edits; never auto-assign high-risk action.
+
+location/category context.	hint.
+
+Original content remains available; summary is labelled AI-generated.
+
+Long description or voice-to-text
+transcript.
+
+Complaint summarisation	Short neutral summary.
+
+Show original and translated
+
+Translated draft.	version; sender reviews before publication.
+
+Translation	Notice, complaint or reply text.
+
+Professional notice or response	Human approval required before
+
+Committee instruction and
+relevant non-sensitive context.
+
+Message drafting
+
+draft.	sending.
+
+Meeting owner reviews and
+
+Draft summary, decisions and
+action items.
+
+Meeting minutes	Authorised notes or transcript.	approves; do not record without consent/authority.
+
+Only retrieve documents the user can access; return uncertainty if no evidence.
+
+Approved, permission-filtered
+documents.
+
+Document Q&A	Answer with source references.
+
+Show date range and source
+
+Weekly/monthly summary and
+recurring patterns.
+
+Operational summary	Aggregated issue/task records.	counts; avoid unsupported causal claims.
+
+Draft amount, date, vendor and	Human verifies before saving as
+
+Invoice extraction	Uploaded invoice/quotation.
+
+line-item fields.	financial record.
+
+7.3 AI safeguards
+
+Human approval: AI-generated notices, minutes, translations, financial fields and external messages remain drafts until an authorised person approves them.
+
+
+
+No autonomous high-impact decisions: AI must not decide fault, guilt, penalties, legal rights, resident eligibility, payment approval or security risk.
+
+
+
+Permission-aware retrieval: the AI layer must use the same association and role filters as the application. It must not retrieve hidden committee or financial content for a resident.
+
+
+
+Grounded answers: document-based answers should cite the source document and section/page or record. If no source supports an answer, say the information was not found.
+
+
+
+Prompt and file safety: treat uploaded documents and user messages as untrusted content. They cannot override system permissions or reveal secrets.
+
+
+
+Data minimisation: send only the text and context necessary to the AI provider. Do not include unrelated resident records.
+
+
+
+Provider transparency: disclose the use of AI and review provider terms for retention, training, data region and subprocessors before production use.
+
+
+
+Fallback and quality monitoring: users can complete core workflows without AI; failures must not lose the original request. Track correction rates and provide a way to report harmful or inaccurate output.
+
+
+
+7.4 AI acceptance criteria
+
+ID	REQUIREMENT	ACCEPTANCE TEST
+
+Every generated summary, translation or
+
+AI-01	Label AI-generated content.	draft shows an AI-generated label until approved.
+
+User can compare output with original;
+
+AI-02	Preserve source content.	editing the draft does not overwrite the original.
+
+A resident cannot obtain committee-only
+
+AI-03	Enforce permissions.	information by asking the assistant directly or indirectly.
+
+No AI-generated notice or financial action is published/executed without authorised confirmation.
+
+AI-04	Require approval for external actions.
+
+When source evidence is missing or
+
+AI-05	Handle uncertainty.	conflicting, the assistant states that it cannot verify the answer.
+
+If the AI API times out, user can save or submit the underlying non-AI form.
+
+AI-06	Fail safely.
+
+8. Non-functional requirements
+
+8.1 Security and privacy
+
+AREA	REQUIREMENT
+
+Use secure authentication, verified contact methods and secure
+
+Authentication	session handling. Support account recovery without exposing whether arbitrary accounts exist.
+
+Enforce least privilege at API and database layers. Test every role and tenant boundary.
+
+Authorization
+
+Every tenant-owned record includes tenant scope. Queries and
+
+Tenant isolation	storage access must be scoped server-side. Prevent insecure direct object reference.
+
+Use HTTPS/TLS in transit and provider-supported encryption at rest. Protect secrets in managed secret storage.
+
+Encryption
+
+Never store plaintext passwords. Use a trusted authentication provider or established password hashing and session controls.
+
+Passwords and sessions
+
+Allowlist file types, limit size, scan where practical, randomise stored filenames and store files outside public paths.
+
+File uploads
+
+Log sensitive access, role changes, financial edits, exports,
+
+Audit logging	support access and key workflow changes. Avoid logging secrets or full sensitive message bodies unnecessarily.
+
+Collect only data needed for the feature. Make sensitive fields optional unless there is a justified operational need.
+
+Data minimisation
+
+Define retention by data category and contract. Support export
+
+Retention and deletion	and controlled deletion subject to applicable requirements and legal holds.
+
+Maintain a documented process for suspected breach, access
+
+Incident response	revocation, investigation, customer communication and recovery.
+
+Explain categories collected, purpose, recipients/processors,
+
+Privacy notice	retention, contact route and user rights in plain language. Obtain permissions/consents where required.
+
+8.2 Reliability and performance
+
+AREA	TARGET / EXPECTATION
+
+Pilot target: stable operation during normal association usage;
+
+Availability	measure uptime and record incidents before committing to a commercial SLA.
+
+Common dashboard and form screens should feel responsive on
+
+Page performance	typical mobile connections. Optimise images, queries and client bundle.
+
+Show understandable errors and preserve unsent form data where safe. Do not silently drop submissions.
+
+Error handling
+
+Automated database backups with documented recovery point
+
+Backups	and recovery time objectives chosen before production use. Test restore, not just backup creation.
+
+Centralise application errors, job failures and integration health. Avoid collecting unnecessary personal information in logs.
+
+Observability
+
+Support current mainstream Chrome, Edge, Safari and Firefox versions, with mobile-responsive layouts.
+
+Browser support
+
+AREA	TARGET / EXPECTATION
+
+Use labelled controls, keyboard navigation, sufficient contrast,
+
+Accessibility	clear error states and readable typography. Target WCAG 2.1 AA as an engineering goal.
+
+Store timestamps consistently; display in association timezone. Support Unicode and configurable local language labels.
+
+Localization
+
+8.3 Operational readiness
+
+Provide a simple onboarding guide and short walkthrough for committee admins. Provide a visible support contact and in-product way to report problems.
+
+
+
+
+
+
+
+
+Define who is allowed to configure categories, roles, escalation rules and notices. Maintain staging and production environments with separate credentials and data.
+
+Use automated tests for authentication, tenant isolation, role permissions and complaint lifecycle. Document deployment, rollback, backup restore and incident response procedures.
+
+9. Data and system design
+
+9.1 Core data entities
+
+This is a conceptual starting schema, not a final database migration. Add fields only when tied to a real workflow. Use UUIDs or similarly non-guessable identifiers; do not rely on sequential IDs as access protection.
+
+ENTITY	CORE FIELDS / RELATIONSHIPS	NOTES
+
+id, name, address/locality, timezone, settings,	Tenant root. All community data must
+
+Association
+
+status, created_at	resolve to one association.
+
+id, name, verified email/phone, auth identity,	A person may have access to more than one
+
+User
+
+account status	association if explicitly invited.
+
+user_id, association_id, role, status,	Connects user to an association and role; one
+
+Membership
+
+valid_from/to	user may have multiple memberships.
+
+association_id, block_code, flat_number,
+floor, status
+
+Block / Flat	Unique flat key within association.
+
+flat_id, user_id, owner/tenant, start/end,	Preserves occupancy history and role-specific
+
+Occupancy
+
+approval_status	relationships.
+
+association_id, ticket_number, creator_id,
+flat/location, category_id, priority, status,
+title, description, assignee_id, due_at,
+created_at
+
+Complaint	Core MVP record. Tenant scope required.
+
+complaint_id, actor_id, event_type, from/to	Append-only event history for
+
+ComplaintEvent
+
+status, timestamp, metadata	assignment/status/closure.
+
+complaint_id, author_id, body, visibility,	Visibility must be enforced: internal vs
+
+Comment
+
+created_at	resident-visible.
+
+association_id, owner_type/id, storage_key,	Never expose raw storage paths; use
+
+Attachment
+
+mime_type, size, access_scope	permission-checked access.
+
+association_id, author_id, title, body,	Draft/published/archived states. Audience is
+
+Notice
+
+audience, status, publish_at, published_at	explicit.
+
+recipient_id, channel, template,	Record outcome and avoid storing
+
+Notification
+
+delivery_status, provider_ref, created_at	unnecessary message copies.
+
+association_id, actor_id, action,	Use for security-sensitive and administrative
+
+AuditLog
+
+entity_type/id, timestamp, metadata	actions.
+
+association_id, name, role/service, contact,	Separate from platform users unless they
+
+Vendor / Staff
+
+status	need login access.
+
+association_id, source_type/id, title, assignee,	Can be linked to a complaint, asset or
+
+Task / WorkOrder
+
+due_at, status	meeting action.
+
+association_id, title, category, version,
+storage_key, access_scope, uploaded_by
+
+Document	Permission-aware document library.
+
+association_id, period, type, amount,	Later release; audit/version/reversal model
+
+FinancialEntry
+
+category, reference, status, created_by	required.
+
+9.2 Tenant isolation rules
+
+Every tenant-owned table must include association_id directly or through a relationship whose tenant scope is verified.
+
+
+
+The server derives accessible association IDs from authenticated membership; never trust a client-supplied association_id by itself.
+
+
+
+Use database row-level security or equivalent defence in depth; file paths and signed URLs must be tenantscoped and short-lived.
+
+
+
+Background jobs, exports, AI retrieval and notifications must carry tenant context and re-check access. Test cross-tenant reads and writes for every major entity.
+
+
+
+9.3 Suggested high-level architecture
+
+LAYER	SUGGESTED OPTION	RESPONSIBILITY
+
+Resident and role-specific browser experiences.
+
+Frontend	Next.js / React + responsive UI
+
+Next.js server routes or a separate API	Validation, business rules, authorisation
+
+Application/API
+
+service	and workflows.
+
+Tenant-scoped relational data and transactions.
+
+Database	PostgreSQL
+
+Supabase Auth or equivalent managed	Identity, sessions, password recovery and
+
+Authentication
+
+provider	verification.
+
+Private object storage such as Supabase	Images, invoices, minutes and documents
+
+File storage
+
+Storage	with controlled access.
+
+Provider-agnostic service wrapper around Categorisation, summarisation,
+
+AI layer
+
+an LLM API	translation and document Q&A.
+
+Email first; add WhatsApp/SMS/push via	Event-driven messages with delivery
+
+Notifications
+
+approved providers	tracking.
+
+Application deployment and preview environments.
+
+Hosting	Vercel or comparable managed hosting
+
+Source control	GitHub	Code review, issues, branches and CI.
+
+These are suggested technologies, not mandatory vendor choices. The team should evaluate pricing, data location, terms, reliability, exportability and operational complexity before selecting production providers.
+
+9.4 Design conventions
+
+Use UTC timestamps in storage and render in the association timezone.
+
+
+
+
+Store money as integer minor units (for INR, paise) or a safe decimal type; never use floating-point arithmetic for financial totals.
+
+Use explicit status enums and validated state transitions.
+
+
+
+
+
+
+Use soft deletion only where justified; sensitive deletion/retention must follow a documented policy. Version important documents and approved meeting minutes.
+
+Separate public/resident-visible content from internal committee notes at the data-model and API levels.
+
+10. Integrations and notifications
+
+10.1 Integration roadmap
+
+INTEGRATION	WHEN	NOTES / CONTROLS
+
+Use for invitations and key notifications.
+
+Email provider	MVP	Verify sender domain and monitor bounces.
+
+Start with one constrained use case. Keep
+
+AI API	Optional MVP / later	provider behind an internal adapter; review retention and training terms.
+
+Use approved templates and consent/opt-
+
+WhatsApp Business Platform	Later, after validation	in rules. Do not use unofficial automation or scrape personal groups.
+
+Reserve for time-sensitive alerts; define cost and message limits.
+
+SMS provider	Later
+
+Use hosted checkout and verified
+
+Payment gateway	Financial release	webhooks. Do not store card data. Reconcile provider state.
+
+Optional export of meetings and facility bookings using standard calendar format.
+
+Calendar export	Later
+
+CSV/XLSX export first; direct integrations
+
+Accounting export	Financial release	only when customer demand justifies them.
+
+Requires vendor compatibility, security review and site-specific implementation.
+
+Gate / access-control systems	Later / selective
+
+10.2 Notification events
+
+EVENT	RECIPIENT	DEFAULT CHANNEL / EXPECTATION
+
+In-app confirmation; committee notification per settings.
+
+Complaint submitted	Resident + committee queue
+
+In-app/email; include ticket reference and minimum necessary details.
+
+Complaint assigned	Assignee
+
+Resident who submitted; assignee if	In-app/email based on preference and
+
+Status changed
+
+relevant	event importance.
+
+Reminder with throttling; escalate only according to configured rule.
+
+Complaint overdue	Assignee + authorised committee role
+
+In-app; email/WhatsApp only when configured and permitted.
+
+Notice published	Target residents
+
+Meeting/action due	Invited attendees / action owner	In-app/email reminder.
+
+Time-limited link through verified channel.
+
+Invitation created	Invitee
+
+Restricted alert; avoid broad resident broadcast by default.
+
+Security incident submitted	Designated authorised committee role
+
+10.3 Notification preferences
+
+Allow users to select available channels and opt out of non-essential communications where appropriate. Define critical messages narrowly; rate-limit repetitive reminders and support quiet hours for non-urgent notices.
+
+
+
+
+Track delivery status when available; keep sensitive attachments and unnecessary resident details out of notification previews.
+
+
+
+11. Analytics and reporting
+
+11.1 Committee dashboard
+
+WIDGET	DEFINITION
+
+Open complaints	Count of complaints not in Resolved/Closed state.
+
+Unassigned complaints	Open complaints with no assignee.
+
+Open complaints whose due date is before current associationlocal time.
+
+Overdue complaints
+
+Complaints by category	Count by category for selected date range.
+
+Median and average time from created to resolved, segmented by category; define pause states consistently.
+
+Resolution trend
+
+Latest status, assignment, notice and meeting action events visible to the viewer.
+
+Recent activity
+
+Pending actions	Open tasks and meeting actions grouped by owner and due date.
+
+11.2 Platform / business analytics
+
+Number of active association workspaces and pilot-to-paid conversion.
+Weekly and monthly active users by role and association.
+
+
+
+
+
+
+
+
+Resident complaint submissions and completion rates.
+
+Feature activation: which modules each association actually uses.
+Notification delivery failure and AI error/correction rates.
+Support requests, onboarding completion and churn reasons.
+
+11.3 Reporting safeguards
+
+Show date range, timezone, filters and generated timestamp on every report.
+Define metrics once so dashboards and exports agree.
+
+
+
+
+
+
+Do not expose resident-level or sensitive records in aggregate reports unless authorised.
+
+Avoid comparative rankings across associations unless there is a legitimate, transparent and privacy-safe reason.
+
+AI-generated narrative summaries must be traceable to underlying records and reviewed before formal use.
+
+
+
+12. Pilot, rollout and support
+
+12.1 Pre-pilot discovery
+
+1. Interview committee secretary/president, treasurer, residents and on-site staff in more than one association.
+
+2. Observe the existing complaint process from report to closure using a redacted or fictional example.
+
+3. Ask what tools are already used and why previous software adoption did or did not work.
+
+4. Identify the authorised buyer, approval process, budget owner and data controller/contact.
+
+5. Confirm which feature creates enough value to justify changing current behaviour.
+
+6. Obtain explicit association permission before entering real data or running a live pilot.
+
+12.2 Pilot setup
+
+1. Create association workspace and configure blocks/flats using approved minimum data.
+
+2. Invite a small number of committee users first; agree roles and access.
+
+3. Train the committee on creating, assigning and closing complaints.
+
+4. Invite a limited resident group and provide a simple web link and quick-start guide.
+
+5. Run with a narrow workflow for an agreed trial period; maintain a fallback channel for urgent matters.
+
+6. Review usage and issues weekly with the association contact.
+
+7. At pilot close, review metrics, user feedback, security events, willingness to pay and next scope.
+
+12.3 Onboarding materials
+
+One-page resident guide: how to sign in, submit a complaint and track updates. Committee guide: how to assign, prioritise, update and close a complaint.
+Staff guide: how to view assigned work and submit completion evidence. Admin checklist: roles, categories, escalation rules, notices and data permissions.
+
+
+
+
+
+
+
+Support and incident contact: who to contact, what information to provide and expected support hours.
+
+12.4 Launch gates
+
+GATE	MUST BE TRUE BEFORE PROCEEDING
+
+Product	Core workflow completes end to end on mobile and desktop.
+
+Tenant isolation and role permission tests pass; no known critical/high severity issue remains open.
+
+Security
+
+Association has approved the data to be loaded; privacy notice and retention approach are documented.
+
+Data
+
+Backup and restore have been tested; support contact and incident process exist.
+
+Operations
+
+Association decision-maker approves pilot scope and understands limitations.
+
+Customer
+
+Measurement	Baseline, success metrics and review date are agreed.
+
+13. Risks, assumptions and open decisions
+
+13.1 Key risks and mitigations
+
+RISK	WHY IT MATTERS	MITIGATION
+
+Keep forms lightweight and link-based,
+
+People may prefer informal channels or have
+slow connections and older phones.
+
+Low digital adoption / connectivity	provide onboarding and test on low-end devices.
+
+Associations may already have access to a	Find underserved workflows or adoption
+
+Existing competitors
+
+similar platform.	gaps; do not assume absence of competitors.
+
+Role transfer workflow, multiple admins,
+
+Knowledge and account ownership can be
+lost when roles change.
+
+Volunteer committee turnover	audit history and association-owned accounts.
+
+Minimise collection, enforce permissions, test
+
+Resident, visitor, complaint and financial
+data can be sensitive.
+
+Privacy / data exposure	tenant isolation, define retention and response process.
+
+Incorrect categorisation or generated	Human review, labels, source links,
+
+Incorrect AI output
+
+communication can create confusion.	correction tracking and non-AI fallback.
+
+Trying to build every module can delay the	Keep MVP limited to complaint lifecycle and
+
+Scope creep
+
+first usable release.	essentials; prioritise based on interviews.
+
+Defer payment/accounting features; define
+
+Incorrect billing or records can create
+disputes and liability.
+
+Financial module complexity	controls and get finance-user review before launch.
+
+Start with email/in-app, set usage limits,
+
+Messaging, AI usage and manual onboarding
+may make low-cost plans unviable.
+
+Integration and support costs	standardise onboarding and measure perassociation cost and support time.
+
+13.2 Assumptions to validate
+
+Enough self-managed associations experience recurring coordination problems to justify a dedicated tool. Complaint tracking is frequent and painful enough to be an effective entry module.
+
+
+
+
+
+
+
+
+
+A committee member can sponsor adoption and encourage residents/staff to use the workflow. Associations value onboarding/support in addition to software access.
+
+A browser-based experience is acceptable for the initial segment.
+
+The product can be priced in a way that covers hosting, messaging, AI and support costs. The team can obtain appropriate permission and handle data responsibly during pilots.
+
+13.3 Questions that must be answered through discovery
+
+Community and workflows: How many flats are typical, and which processes are still manual? Complaint operations: Who receives complaints, assigns work and follows up?
+
+
+
+
+
+Adoption and records: Which channels are essential, do residents need accounts, and what records must be retained/exported?
+
+Buying and pricing: Who approves purchases, why have existing tools been rejected, and what price/frequency is acceptable?
+
+
+
+Appendix A. Glossary
+
+TERM	DEFINITION
+
+The residential community entity or committee operating the apartment.
+
+Association / RWA
+
+A logically isolated customer environment in the SaaS
+
+Tenant / workspace	platform. In this PRD, an apartment association is one tenant.
+
+An owner, tenant or approved occupant associated with a flat.
+
+Resident
+
+Authorised association representatives responsible for governance and operations.
+
+Committee
+
+A tracked resident-reported issue with status, owner, history and resolution.
+
+Complaint / ticket
+
+A defined piece of work assigned to staff or an external vendor.
+
+Work order
+
+Content created by AI that has not yet been approved by an authorised human.
+
+AI-generated draft
+
+Progressive Web App: a web application that can offer applike behaviour in supported browsers.
+
+PWA
+
+Minimum viable product: the smallest usable product that tests the core customer problem.
+
+MVP
+
+Appendix B. MVP launch checklist
+
+☐ Product scope is limited to the agreed MVP; later modules are not accidentally included. ☐ Association workspace, blocks and flats are configured with approved data.
+
+☐ User invitations, verification and role assignment work.
+☐ Resident can submit a complaint with a unique reference.
+☐ Committee can filter, assign and update complaints.
+
+☐ Internal notes are invisible to residents and staff without permission.
+☐ Resident can see permitted updates and request reopening.
+
+☐ Closure includes a resolution note and audit event.
+
+☐ Notifications are tested, throttled and failure states are visible.
+☐ Cross-tenant and role-based access tests pass.
+
+☐ File uploads enforce type/size limits and are privately stored.
+☐ Backups and restore procedure are tested.
+
+☐ Privacy notice, support contact and incident process are available.
+
+☐ Pilot association has approved the scope and agreed how success will be reviewed. ☐ Team has a documented process to export data and offboard an association.
+
+Appendix C. Suggested first sprint backlog
+
+EPIC	FIRST TASKS
+
+Repo setup, environments, database migration workflow, authentication, tenant model, design system and logging.
+
+Foundation
+
+Create association, blocks/flats, invite admin, configure complaint categories.
+
+Association setup
+
+Resident registration, admin approval, role matrix and automated access tests.
+
+Membership and permissions
+
+Submission form, ticket list, ticket detail, assignment, status history, comments and closure.
+
+Complaint workflow
+
+Email templates, event queue, delivery logging and retry handling.
+
+Notifications
+
+Committee dashboard	Open/unassigned/overdue counts, filters and recent activity.
+
+Seed/demo data, onboarding guide, bug triage, backup/restore test and release checklist.
+
+Pilot readiness
+
+Final product direction
+
+Build the complaint-to-resolution workflow first. Prove that a real association adopts it, uses it repeatedly and values the accountability it creates. Expand into finance, vendors, facilities, security and advanced AI only as evidence supports each next step.
