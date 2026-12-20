@@ -5,6 +5,22 @@ import { TABS, canOpen } from '../theme';
 import { useSession } from '../session';
 import { Logo } from '../components/Logo';
 
+/** The module tiles ("vinyl covers"). Each opens one area of the management portal. */
+export function Shelf() {
+  const { role } = useSession();
+  const open = TABS.filter((t) => canOpen(t.key, role));
+  return (
+    <div className="row">
+      {open.map((t) => (
+        <Link key={t.key} className="tile" to={'/' + t.key} aria-label={`Open ${t.name}`}>
+          {COVERS[t.cover]}
+          <div className="plank" />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function Landing() {
   const { role, associationName, email, signOut, mode } = useSession();
   useEffect(() => { document.title = 'Niket'; }, []);

@@ -13,6 +13,12 @@ export interface Session {
   associationName: string;
   flatIds: string[];
   signOut: () => void;
+  /** Apartment ID shown to people (e.g. NKT-1A2B3C4D). */
+  apartmentCode?: string;
+  /** When the first-time setup wizard was finished; null while it is still to do. */
+  setupCompletedAt?: string | null;
+  /** Ask the server again what this person may open (after setup or role changes). */
+  refresh?: () => Promise<void>;
 }
 
 export const SessionCtx = createContext<Session | null>(null);

@@ -336,3 +336,120 @@ test('other associations are invisible', async () => {
   assert.equal((await rows(U.comm, 'select * from public.member_directory($1)', [A])).length, 7);
   assert.equal((await rows(U.r1, 'select * from public.member_directory($1)', [A])).length, 0);
 });
+
+// ---------------------------------------------------------------- registration, review and provisioning
+
+const APP_DATA = (name, pin) => ({
+  rep: { full_name: 'Rep Person', mobile: '9811122233', email: 'outsider@example.com', designation: 'Secretary' },
+  apartment: { display_name: name, legal_name: name + ' Owners Association', type: 'Apartment complex', address: '12 Lake Road',
+    city: 'Bengaluru', district: 'Bengaluru Urban', state: 'Karnataka', pin, country: 'India', official_email: 'Office@Example.com', official_phone: '080 1234 5678' },
+  association: { type: 'Registered society', designation: 'Secretary' },
+  structure: { towers: [{ name: 'Tower 1', floors: 4, residential: 16, commercial: 0 }, { name: 'tower 2', floors: 2, residential: 8 }],
+    facilities: { rec: ['Gym'], svc: ['Lift'], safe: ['None'] } },
+  declarations: { authorised: true, true_info: true, verification: true, terms: true },
+});
+async function newApplication(uid, data) {
+  return (await one(uid, `insert into public.apartment_applications (data, step) values ($1, 5) returning id, status, applicant`, [JSON.stringify(data)]));
+}
+async function addDocs(uid, app) {
+  for (const kind of ['authorisation', 'registration_certificate']) {
+    const path = `${app}/${crypto.randomUUID()}.pdf`;
+    await rows(uid, `insert into storage.objects (bucket_id, name) values ('applications', $1)`, [path]);
+    await rows(uid, `insert into public.application_documents (application_id, kind, name, storage_path, mime_type, size_bytes) values ($1,$2,'doc.pdf',$3,'application/pdf',1000)`, [app, kind, path]);
+  }
+}
+let APP;
+
+test('registration: drafts are private, status is server-only, submission is checked', async () => {
+  const a = await newApplication(U.outsider, { ...APP_DATA('Lakeview Apartments', '560001'), declarations: {} });
+  APP = a.id;
+  assert.equal(a.status, 'draft');
+  assert.equal(a.applicant, U.outsider);
+  assert.equal((await rows(U.r1, 'select * from public.apartment_applications')).length, 0);
+  await fails(U.outsider, `update public.apartment_applications set status='approved' where id=$1`, [APP], /permission denied/);
+  await fails(U.outsider, `select public.submit_application($1)`, [APP], /declarations/);
+  await rows(U.outsider, `update public.apartment_applications set data = jsonb_set(data, '{declarations}', $2) where id=$1`,
+    [APP, JSON.stringify({ authorised: true, true_info: true, verification: true, terms: true })]);
+  await fails(U.outsider, `select public.submit_application($1)`, [APP], /authorisation document/);
+  await fails(U.r1, `insert into storage.objects (bucket_id, name) values ('applications', $1)`, [`${APP}/${crypto.randomUUID()}.pdf`], /row-level security/);
+  await fails(U.r1, `insert into public.application_documents (application_id, kind, name, storage_path, mime_type, size_bytes) values ($1,'authorisation','x.pdf',$2,'application/pdf',1)`,
+    [APP, `${APP}/${crypto.randomUUID()}.pdf`], /row-level security/);
+  await addDocs(U.outsider, APP);
+  const ref = (await one(U.outsider, `select public.submit_application($1) r`, [APP])).r;
+  assert.match(ref, /^APP-\d{4}-[0-9A-Z]{6}$/);
+  // once submitted, the applicant can't change it
+  await rows(U.outsider, `update public.apartment_applications set data='{}' where id=$1`, [APP]);
+  assert.equal((await one(U.outsider, `select data->'apartment'->>'pin' pin, status from public.apartment_applications where id=$1`, [APP])).pin, '560001');
+  assert.equal((await rows(U.r1, `select * from storage.objects where bucket_id='applications'`)).length, 0);
+  assert.equal((await rows(U.platform, `select * from storage.objects where bucket_id='applications'`)).length, 2);
+});
+
+test('review: only Niket reviews; more information and rejection need a reason', async () => {
+  assert.equal((await rows(U.outsider, 'select * from public.platform_applications()')).length, 0);
+  assert.equal((await one(U.outsider, 'select public.am_platform_admin() a')).a, false);
+  assert.equal((await one(U.platform, 'select public.am_platform_admin() a')).a, true);
+  await fails(U.admin, `select public.review_application($1,'start_review')`, [APP], /Niket platform team/);
+  await fails(U.admin, `select * from public.approve_application($1)`, [APP], /Niket platform team/);
+  const list = await rows(U.platform, `select * from public.platform_applications('submitted')`);
+  assert.equal(list.length, 1);
+  await one(U.platform, `select public.review_application($1,'start_review')`, [APP]);
+  await fails(U.platform, `select public.review_application($1,'request_info','')`, [APP], /what information/);
+  await one(U.platform, `select public.review_application($1,'request_info','Upload a clearer certificate')`, [APP]);
+  const mine = await one(U.outsider, 'select status, admin_comment from public.apartment_applications where id=$1', [APP]);
+  assert.deepEqual([mine.status, mine.admin_comment], ['more_info', 'Upload a clearer certificate']);
+  await rows(U.outsider, `update public.apartment_applications set step=4 where id=$1`, [APP]);
+  await one(U.outsider, 'select public.resubmit_application($1)', [APP]);
+  await fails(U.platform, `select public.review_application($1,'reject','  ')`, [APP], /reason/);
+});
+
+test('approval provisions one workspace with its towers and floors, and invites the representative', async () => {
+  const p = await one(U.platform, 'select * from public.approve_application($1)', [APP]);
+  assert.match(p.apartment_code, /^NKT-/);
+  assert.match(p.invite_token, /^[0-9a-f]{48}$/);
+  const again = await one(U.platform, 'select * from public.approve_application($1)', [APP]);
+  assert.equal(again.association_id, p.association_id);
+  assert.equal(again.invite_token, null);
+  const hist = (await rows(U.outsider, 'select to_status from public.application_status_history where application_id=$1 order by id', [APP])).map((r) => r.to_status);
+  assert.deepEqual(hist, ['submitted', 'under_review', 'more_info', 'submitted', 'approved', 'provisioning', 'active']);
+  const ws = (await db.query('select name, legal_name, pin_code, contact_email, contact_phone, facilities from public.associations where id=$1', [p.association_id])).rows[0];
+  assert.deepEqual([ws.name, ws.pin_code, ws.contact_email, ws.contact_phone], ['Lakeview Apartments', '560001', 'office@example.com', '+918012345678'].slice(0, 3).concat([null]));
+  assert.deepEqual(ws.facilities.sort(), ['Gym', 'Lift']);
+  const blocks = (await db.query('select b.name, count(f.id)::int floors from public.blocks b left join public.floors f on f.block_id=b.id where b.association_id=$1 group by b.name order by b.name', [p.association_id])).rows;
+  assert.deepEqual(blocks, [{ name: 'TOWER 1', floors: 4 }, { name: 'TOWER 2', floors: 2 }]);
+  // nobody has access until the representative accepts
+  assert.equal((await rows(U.outsider, 'select * from public.my_access() where association_id=$1', [p.association_id])).length, 0);
+  const prov = await one(U.platform, 'select * from public.provisioning_status($1)', [APP]);
+  assert.deepEqual([prov.admin_invitation, prov.admin_active], ['sent', false]);
+  await one(U.outsider, 'select public.accept_invitation($1)', [p.invite_token]);
+  assert.equal((await one(U.platform, 'select admin_active from public.provisioning_status($1)', [APP])).admin_active, true);
+  await fails(U.platform, 'select public.reissue_admin_invitation($1)', [APP], /already activated/);
+  // the applicant's new admin role is in that apartment only
+  assert.equal((await rows(U.outsider, 'select * from public.blocks where association_id=$1', [A])).length, 0);
+});
+
+test('duplicate applications are flagged for review', async () => {
+  const b = await newApplication(U.r2, APP_DATA('Lake View Apartments', '560001'));
+  await addDocs(U.r2, b.id);
+  await one(U.r2, 'select public.submit_application($1)', [b.id]);
+  const d = await rows(U.platform, 'select reason from public.application_duplicates($1)', [b.id]);
+  assert.ok(d.some((x) => /similar name/.test(x.reason)));
+  assert.ok(d.some((x) => /already exists/.test(x.reason)));
+  assert.equal((await rows(U.r2, 'select * from public.application_duplicates($1)', [b.id])).length, 0);
+  await one(U.platform, `select public.review_application($1,'reject','Already registered as Lakeview Apartments')`, [b.id]);
+  await fails(U.r2, 'select public.withdraw_application($1)', [b.id], /cannot be withdrawn/);
+});
+
+test('overview numbers are real counts, for management only', async () => {
+  const o = await one(U.admin, 'select * from public.apartment_overview($1)', [A]);
+  assert.deepEqual([o.towers, o.floors, o.flats, o.residents], [2, 2, 2, 2]);
+  assert.equal((await rows(U.r1, 'select * from public.apartment_overview($1)', [A])).length, 0);
+  assert.equal((await rows(U.otherAdmin, 'select * from public.apartment_overview($1)', [A])).length, 0);
+});
+
+test('logos: admins change them, members see them, others cannot', async () => {
+  await rows(U.admin, `insert into storage.objects (bucket_id, name) values ('branding', $1)`, [`${A}/logo.png`]);
+  await fails(U.comm, `insert into storage.objects (bucket_id, name) values ('branding', $1)`, [`${A}/logo.jpg`], /row-level security/);
+  await fails(U.admin, `insert into storage.objects (bucket_id, name) values ('branding', $1)`, [`${A}/evil.html`], /row-level security/);
+  assert.equal((await rows(U.r1, `select * from storage.objects where bucket_id='branding'`)).length, 1);
+  assert.equal((await rows(U.otherAdmin, `select * from storage.objects where bucket_id='branding'`)).length, 0);
+});

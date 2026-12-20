@@ -6,13 +6,17 @@ A web-first platform for self-managed residential associations (RWAs) in India. 
 
 ## Two portals, one backend
 
-| Portal | Address | Who |
+| Area | Address | Who |
 |---|---|---|
-| Management | `#/management/login`, then `#/` | Primary administrator, president, secretary, treasurer, committee members, facility managers |
-| Resident | `#/resident/login`, then `#/resident` | Owners, tenants, family members |
+| Registration | `#/register` | An apartment association's authorised representative: 5-step application, documents, status tracking |
+| Niket review | `#/platform` | Niket's platform team: review applications, check duplicates, request information, reject or approve |
+| Management portal | `#/management/login`, then `#/` | Primary administrator, president, secretary, treasurer, committee members, facility managers. First login opens the 6-step setup wizard (`#/setup`) |
+| Resident portal | `#/resident/login`, then `#/resident` | Owners, tenants, family members: home, services, community, payments, profile |
 | Invitations | `#/invite/<token>` | Anyone invited by their apartment (or by Niket, for a first administrator) |
 
 Both portals use the same sign-in and the same database. Which portal someone may open is decided by the server (`my_access()` and row-level security), not by the login page they used. Roles belong to a membership in one apartment; a person can hold a management membership and a resident membership in the same apartment, and one never creates the other. Nobody can create an apartment or make themselves an administrator: Niket provisions an apartment after approving its registration, which invites its first administrator.
+
+What isn't built yet is shown as **Coming soon** rather than as buttons that do nothing: online payments, facility bookings, visitors, events and polls, family members and vehicles, and complaint feedback. Invitations are links the admin copies and sends; automatic SMS/email delivery comes with the notifications module. Bulk imports use CSV files (Excel and Google Sheets both save CSV); templates download from the setup wizard.
 
 ## What's in this repo
 
@@ -58,15 +62,7 @@ Without a Supabase project the public site shows a "not connected yet" page. Sam
    ```sql
    insert into private.platform_admins (user_id) values ('<your user id>');
    ```
-6. **Provision an approved apartment.** Until the platform review screen exists, run this in the SQL Editor (the first line makes the editor act as you, so the platform-admin check passes):
-   ```sql
-   begin;
-   select set_config('request.jwt.claim.sub', '<your user id>', true);
-   select * from public.provision_apartment('APP-0001', 'Sunrise Residency', 'Sunrise Residency Owners Association',
-     'Bengaluru', 'Admin Name', '+919876543210', 'admin@example.com');
-   commit;
-   ```
-   It returns the apartment code and a one-time token. Send the administrator `https://maintenance1234.github.io/apartment_management/#/invite/<token>`. Running it again for the same application reference never creates a second workspace; after the invitation expires, running it again issues a new one.
+6. **Review applications.** Open `#/platform` while signed in as a platform admin. Approving an application creates the workspace (once, however many times you press it), copies its towers and floors, and shows a one-time invitation link for the representative. Send it to them by WhatsApp, SMS or email; it is shown only once (you can create a new one there if it expires).
 7. **Optional: automatic migrations.** Under *Secrets*, add `SUPABASE_ACCESS_TOKEN` (from supabase.com/dashboard/account/tokens), `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_REF`.
 
 **Never** put the `service_role` key in GitHub variables, in `web/`, or anywhere in the browser.

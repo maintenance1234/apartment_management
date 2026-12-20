@@ -69,6 +69,14 @@ export function makeDemoApi(): Api {
   const log = (action: string, table: string) => audit.unshift({ id: audit.length + 1, actor: ME, action, table_name: table, at: now() });
   const ok = <R,>(v: R) => Promise.resolve(structuredClone(v));
   const find = <X extends { id: string }>(a: X[], i: string) => { const x = a.find((r) => r.id === i); if (!x) throw new Error('Not found'); return x; };
+  // setup wizard preview starts empty, like a freshly approved apartment
+  const profile: T.AssociationFull = { id: 'demo', name: 'Sunrise Residency (demo)', locality: 'Bengaluru', apartment_code: 'NKT-DEMO0001', legal_name: 'Sunrise Residency Owners Association',
+    address: null, city: 'Bengaluru', district: null, state: 'Karnataka', pin_code: null, contact_email: null, contact_phone: null, logo_path: null, facilities: [],
+    notify_email: true, notify_sms: false, setup_step: 0, setup_completed_at: null };
+  const blocks: T.Block[] = [];
+  const floors: T.Floor[] = [];
+  const flatsFull: T.FlatFull[] = [];
+  const invitations: T.Invitation[] = [];
 
   return {
     complaints: () => ok(complaints),
@@ -119,5 +127,37 @@ export function makeDemoApi(): Api {
     association: () => ok(assoc),
     updateAssociation: (p) => { Object.assign(assoc, p); log('update', 'associations'); return ok({ id: 'demo' }); },
     audit: () => ok(audit.slice(0, 50)),
+    overview: () => ok({ towers: blocks.length, floors: floors.length, flats: flatsFull.filter((f) => f.occupancy_status !== 'inactive').length,
+      residential: flatsFull.filter((f) => f.category === 'residential').length, commercial: flatsFull.filter((f) => f.category === 'commercial').length,
+      occupied: flatsFull.filter((f) => f.occupancy_status === 'occupied').length, residents: 0, committee: 1,
+      pending_invitations: invitations.filter((i) => i.status === 'sent').length, access_requests: 0, open_complaints: complaints.filter((c) => c.status !== 'resolved').length,
+      unassigned_complaints: complaints.filter((c) => c.status === 'unassigned').length, setup_step: profile.setup_step, setup_completed_at: profile.setup_completed_at }),
+    associationFull: () => ok(profile),
+    updateProfile: (p) => { Object.assign(profile, p); log('update', 'associations'); return ok({ id: 'demo' }); },
+    blocks: () => ok(blocks),
+    addBlock: (name, sort) => { if (blocks.some((b) => b.name === name)) return Promise.reject(new Error('That already exists.')); const b = { id: id(), name, sort }; blocks.push(b); return ok(b); },
+    renameBlock: (i, name) => { find(blocks, i).name = name; flatsFull.filter((f) => f.block_id === i).forEach((f) => { f.block = name; }); return ok({ id: i }); },
+    removeBlock: (i) => { if (flatsFull.some((f) => f.block_id === i)) return Promise.reject(new Error('Remove this block\'s flats first.')); blocks.splice(blocks.findIndex((b) => b.id === i), 1);
+      for (let k = floors.length - 1; k >= 0; k--) if (floors[k].block_id === i) floors.splice(k, 1); return ok([]); },
+    floors: () => ok([...floors].sort((a, b) => a.level - b.level)),
+    addFloors: (rows) => { rows.forEach((r) => floors.push({ id: id(), ...r })); return ok([]); },
+    removeFloors: (ids) => { if (flatsFull.some((f) => f.floor_id && ids.includes(f.floor_id))) return Promise.reject(new Error('Those floors have flats. Remove the flats first.'));
+      for (let k = floors.length - 1; k >= 0; k--) if (ids.includes(floors[k].id)) floors.splice(k, 1); return ok([]); },
+    flatsFull: () => ok(flatsFull),
+    addFlatRows: (rows) => { for (const r of rows) { const b = find(blocks, r.block_id!); const n = r.number.toUpperCase();
+        if (flatsFull.some((f) => f.block_id === r.block_id && f.number === n)) return Promise.reject(new Error(`Flat ${b.name}-${n} already exists.`));
+        flatsFull.push({ id: id(), ...r, number: n, block: b.name }); } return ok([]); },
+    updateFlat: (i, p) => { Object.assign(find(flatsFull, i), p); return ok({ id: i }); },
+    removeFlat: (i) => { flatsFull.splice(flatsFull.findIndex((f) => f.id === i), 1); return ok([]); },
+    invitations: () => ok(invitations),
+    invite: (x) => { const f = flatsFull.find((r) => r.id === x.flat); const inv: T.Invitation = { id: id(), role: x.role, portal: ['owner', 'tenant', 'family'].includes(x.role) ? 'resident' : 'management',
+        full_name: x.full_name, phone: x.phone ?? null, email: x.email ?? null, block: f?.block ?? null, number: f?.number ?? null, status: 'sent', expires_at: days(7), created_at: now() };
+      invitations.unshift(inv); return ok({ invitation_id: inv.id, token: 'demo'.padEnd(48, '0') }); },
+    revokeInvitation: (i) => { find(invitations, i).status = 'revoked'; return ok({ id: i }); },
+    reissueInvitation: (i) => { const o = find(invitations, i); o.status = 'revoked'; const n = { ...o, id: id(), status: 'sent' as const, created_at: now(), expires_at: days(7) }; invitations.unshift(n);
+      return ok({ invitation_id: n.id, token: 'demo'.padEnd(48, '1') }); },
+    uploadLogo: (file, ext) => { const path = `demo/logo.${ext}`; blobs.set(path, URL.createObjectURL(file)); profile.logo_path = path; return ok(path); },
+    logoLink: (path) => { const u = blobs.get(path); return u ? Promise.resolve(u) : Promise.reject(new Error('No logo yet.')); },
+    myComplaints: () => ok(complaints),
   };
 }

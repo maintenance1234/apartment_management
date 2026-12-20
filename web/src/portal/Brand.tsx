@@ -33,7 +33,7 @@ export function Help({ summary, children }: { summary: string; children: ReactNo
 }
 
 /** The spray-paint skyline behind the resident screens (Option B). Decorative only. */
-export function Skyline() {
+export function Skyline({ tags = true }: { tags?: boolean }) {
   return (
     <svg className="r-sky" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <defs>
@@ -54,10 +54,10 @@ export function Skyline() {
       <use href="#nkSky" fill="#E7C2AD" fillOpacity="0.5" filter="url(#nkHaze)" />
       <use href="#nkSky" fill="#EBCDBB" filter="url(#nkSpray)" />
       <use href="#nkSky" fill="url(#nkWin)" />
-      <g fontFamily="Kalam, cursive" fontWeight={700}>
+      {tags && <g fontFamily="Kalam, cursive" fontWeight={700}>
         <text x="1196" y="560" fontSize="40" fill="#B5532F" fillOpacity="0.75" transform="rotate(-8 1196 560)" lang="hi">निकेत</text>
         <text x="40" y="560" fontSize="34" fill="#B5532F" fillOpacity="0.55" transform="rotate(-5 40 560)">home sweet block</text>
-      </g>
+      </g>}
     </svg>
   );
 }
