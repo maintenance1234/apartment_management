@@ -31,8 +31,8 @@ export function OtpForm({ submitLabel = 'Continue', hint, people = DEMO_PEOPLE.m
 
   const normalized = () => (sms ? normalizePhone(contact) : (isEmail(clean(contact, 254).toLowerCase()) ? clean(contact, 254).toLowerCase() : null));
 
-  async function send() {
-    const to = normalized();
+  async function send(preset?: string) {
+    const to = preset ?? normalized();
     if (!to) { setContactErr(sms ? 'Enter a valid 10-digit Indian mobile number.' : 'Enter a valid email address.'); return; }
     setBusy(true); setContactErr(''); setCodeErr('');
     try {
@@ -77,14 +77,14 @@ export function OtpForm({ submitLabel = 'Continue', hint, people = DEMO_PEOPLE.m
             maxLength={sms ? 14 : 254} placeholder={sms ? '98765 43210' : 'you@example.com'} value={contact}
             onChange={(e) => { setContact(e.target.value); setContactErr(''); }}
             aria-invalid={!!contactErr} aria-describedby={id + 'cm'} />
-          <button type="button" className="p-send" onClick={send} disabled={busy || wait > 0}>{sendLabel}</button>
+          <button type="button" className="p-send" onClick={() => send()} disabled={busy || wait > 0}>{sendLabel}</button>
         </div>
         <p id={id + 'cm'} role="status" className={'p-msg' + (contactErr ? ' bad' : sentTo ? ' good' : '')}>{contactMsg}</p>
         {isDemo && !sentTo && (
           <div className="p-demo" aria-label="Sample accounts for this preview">
             <span>Try</span>
             {DEMO_PEOPLE.filter((p) => people.includes(p.phone)).map((p) => (
-              <button key={p.phone} type="button" onClick={() => { setContact(p.phone.slice(3)); setContactErr(''); }} title={p.what}>{p.name.split(' ')[0]}<small>{p.what.split(',')[0]}</small></button>
+              <button key={p.phone} type="button" onClick={() => { setContact(p.phone.slice(3)); setContactErr(''); void send(p.phone); }} title={p.what}>{p.name.split(' ')[0]}<small>{p.what.split(',')[0]}</small></button>
             ))}
           </div>
         )}

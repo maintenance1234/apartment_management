@@ -305,6 +305,7 @@ textarea.w-in{height:84px;padding:10px 12px;resize:vertical;line-height:1.5}
 .demo{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:Inter,system-ui,sans-serif}
 .demo.up{bottom:88px}
 .demo-pill{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:#1C2420;color:#F3EFE6;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(28,36,32,.25);cursor:pointer}
+@media (max-width:600px){.demo{right:10px}.demo-pill{min-height:32px;padding:0 12px;font-size:12px;opacity:.92}}
 .demo-panel{width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 140px);overflow:auto;box-sizing:border-box;padding:18px;border-radius:16px;background:#fff;border:1px solid #E2E6E0;box-shadow:0 20px 50px rgba(28,36,32,.22);font-size:13.5px;color:#1C2420;display:flex;flex-direction:column;gap:10px;animation:pop .18s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom right}
 .demo-panel p{margin:0;line-height:1.5;color:#5B635E}
 .demo-panel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
