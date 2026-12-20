@@ -1,0 +1,30 @@
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { DEMO_CODE, DEMO_PEOPLE, resetDemo } from '../lib/demo';
+import { maskPhone } from '../lib/validate';
+
+/** Preview helper: who to sign in as, where to go, and a way to start over. Only exists in demo builds. */
+export function DemoBar() {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const resident = pathname.startsWith('/resident') && !pathname.startsWith('/resident/login');
+  return (
+    <div className={'demo' + (resident ? ' up' : '')}>
+      {open && (
+        <div className="demo-panel" role="dialog" aria-label="About this preview">
+          <strong>Preview with a sample apartment</strong>
+          <p>Sign in with any of these numbers. The one-time code is always <b>{DEMO_CODE}</b>. Any other number works too, as a brand-new user who can register an apartment.</p>
+          <ul>{DEMO_PEOPLE.map((p) => <li key={p.phone}><span>{maskPhone(p.phone).replace('xxx xx', p.phone.slice(5, 8) + ' ' + p.phone.slice(8, 10))}</span><small>{p.name}, {p.what}</small></li>)}</ul>
+          <div className="demo-links">
+            <Link to="/management/login" onClick={() => setOpen(false)}>Management login</Link>
+            <Link to="/resident/login" onClick={() => setOpen(false)}>Resident login</Link>
+            <Link to="/register" onClick={() => setOpen(false)}>Register an apartment</Link>
+            <Link to="/platform" onClick={() => setOpen(false)}>Niket review</Link>
+          </div>
+          <button type="button" className="demo-reset" onClick={() => { resetDemo(); setOpen(false); window.location.hash = '#/management/login'; }}>Reset sample data and sign out</button>
+        </div>
+      )}
+      <button type="button" className="demo-pill" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close' : 'Preview: sample data'}</button>
+    </div>
+  );
+}

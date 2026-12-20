@@ -44,7 +44,7 @@ export function Complaints() {
 
   return (
     <TabLayout k="complaints"
-      flow={<>Uses resident and flat from <TabLink to="residents">Residents</TabLink> and categories from <TabLink to="settings">Settings</TabLink>. Sends work orders to <TabLink to="vendors">Vendors</TabLink>.</>}
+      flow={<>Residents raise complaints from their phones. Assign one, post updates the resident sees, keep internal notes private, and send work orders to <TabLink to="vendors">Vendors & work orders</TabLink>.</>}
       primary={<button type="button" className="btn" aria-expanded={formOpen} onClick={() => { setFormOpen(!formOpen); act.setError(''); }}>{staff ? 'Log complaint' : 'Report an issue'}</button>}>
       {formOpen && (
         <form className="panel" onSubmit={submit} noValidate>

@@ -31,7 +31,7 @@ export function Meetings() {
 
   return (
     <TabLayout k="meetings"
-      flow={<>Uses the committee from <TabLink to="settings">Settings</TabLink> and the voter list from <TabLink to="residents">Residents</TabLink>. Sends decisions to <TabLink to="notices">Notices</TabLink>, spend to <TabLink to="vendors">Vendors</TabLink>, budgets to <TabLink to="finance">Finance</TabLink> and minutes to <TabLink to="documents">Documents</TabLink>.</>}
+      flow={<>Record decisions with an owner and a budget. Announce them in <TabLink to="notices">Notices</TabLink>, fund them through <TabLink to="finance">Finance</TabLink>, and keep approved minutes in <TabLink to="documents">Documents</TabLink>.</>}
       primary={staff ? <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>New meeting</button> : undefined}>
       {open && (
         <form className="panel" onSubmit={create} noValidate>

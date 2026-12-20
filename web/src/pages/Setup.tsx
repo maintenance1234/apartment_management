@@ -6,7 +6,6 @@ import type { AssociationFull, Block, FlatFull, Floor, Invitation } from '../lib
 import { ASSIGNABLE, ROLE_LABEL, type MemberRole } from '../lib/roles';
 import { csvRecords, downloadCsv } from '../lib/csv';
 import { checkUpload, clean, friendly, isEmail, normalizePhone } from '../lib/validate';
-import { Wordmark } from '../portal/Brand';
 import { ChipGroups, FACILITY_GROUPS, InvBadge, Pick, Req, Steps, Text, copy } from '../portal/ui';
 
 const STEPS = [
@@ -17,7 +16,7 @@ const MAX_FLOORS = 200;
 
 /** First-time setup for the apartment's administrators. Progress is saved on the apartment and can be resumed. */
 export function Setup() {
-  const { api, associationName, email, signOut, refresh, setupCompletedAt } = useSession();
+  const { api, associationName, signOut, refresh, setupCompletedAt } = useSession();
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
   const [profile, setProfile] = useState<AssociationFull | null>(null);
@@ -63,19 +62,11 @@ export function Setup() {
   const pct = profile.setup_completed_at ? 100 : Math.round((profile.setup_step / 6) * 100);
 
   return (
-    <div className="w-page p-tone-mgmt">
-      <header className="w-top">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><Wordmark color="#1C2420" roof="#2F5D46" size={24} stacked={false} /><span className="badge">Management</span></div>
-        <div className="w-top-r">
-          <span>{email}</span>
-          {setupCompletedAt && <button type="button" className="w-btn text small" onClick={() => nav('/')}>Dashboard</button>}
-          <button type="button" className="w-btn text small" onClick={signOut}>Sign out</button>
-        </div>
-      </header>
-      <div className="w-wrap">
+    <div className="p-tone-mgmt setup">
+      <div>
         {!setupCompletedAt && (
           <div className="w-card" style={{ marginBottom: 24, gap: 12, padding: '24px 32px' }}>
-            <h1 className="w-h1" style={{ fontSize: 30 }}>Welcome to Niket. Let's set up your apartment.</h1>
+            <p className="w-h1" style={{ fontSize: 30 }}>Welcome to Niket. Let's set up your apartment.</p>
             <p className="w-lead">Six steps get {associationName} ready for residents. Your progress is saved; you can stop and come back any time.</p>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div className="w-bar" style={{ flex: 1 }} role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: pct + '%' }} /></div>
@@ -93,12 +84,14 @@ export function Setup() {
             <div className="w-card">
               {error && <p className="w-err" role="alert">{error}</p>}
               {ok && <p className="w-ok" role="status">{ok}</p>}
+              <div key={step} className="step-in" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
               {step === 1 && <ProfileStep profile={profile} blocks={blocks} floors={floors} busy={busy} run={run} />}
               {step === 2 && <BlocksStep blocks={blocks} floors={floors} flats={flats} busy={busy} run={run} />}
               {step === 3 && <FlatsStep blocks={blocks} floors={floors} flats={flats} busy={busy} run={run} setError={setError} />}
               {step === 4 && <CommitteeStep invites={invites.filter((i) => i.portal === 'management')} busy={busy} run={run} />}
               {step === 5 && <ResidentsStep invites={invites.filter((i) => i.portal === 'resident')} blocks={blocks} flats={flats} busy={busy} run={run} setError={setError} />}
               {step === 6 && <SettingsStep profile={profile} busy={busy} run={run} setError={setError} />}
+              </div>
               <div className="w-foot">
                 <button type="button" className="w-btn text" disabled={step === 1 || busy} onClick={() => goTo(step - 1)}>← Back</button>
                 <div>
@@ -118,7 +111,7 @@ export function Setup() {
 
 type Run = (fn: () => Promise<unknown>, done?: string) => Promise<boolean>;
 const Head = ({ n, title, lead }: { n: number; title: string; lead: ReactNode }) => (
-  <div className="w-head"><p className="w-step">Step {n} of 6</p><h2 className="w-h1">{title}</h2><p className="w-lead">{lead}</p></div>
+  <div className="w-head"><p className="w-step">Step {n} of 6</p><h1 className="w-h1">{title}</h1><p className="w-lead">{lead}</p></div>
 );
 
 // ---------------------------------------------------------------- 1. profile

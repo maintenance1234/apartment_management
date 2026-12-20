@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import type { Session as AuthSession } from '@supabase/supabase-js';
-import { supabase, isConfigured } from './lib/supabase';
-import { makeLiveApi, myMemberships, myAccess, myName, updateMyName, amPlatformAdmin } from './lib/api';
-import { makeDemoApi } from './lib/demo';
+import { isConfigured } from './lib/supabase';
+import { isDemo } from './lib/mode';
+import { currentUser, onAuthChange, signOut as authSignOut, type AuthUser } from './lib/auth';
+import { makeApi, myMemberships, myAccess, myName, updateMyName, amPlatformAdmin } from './lib/api';
 import type { Access, MyMembership } from './lib/types';
 import { dashboardRole } from './lib/roles';
 import { SessionCtx, type Session } from './session';
 import { canOpen, type TabKey } from './theme';
 import { friendly } from './lib/validate';
+import { MgmtShell } from './components/MgmtShell';
+import { ComingSoon } from './pages/ComingSoon';
 import { Onboarding } from './pages/Onboarding';
 import { ManagementLogin } from './portal/ManagementLogin';
 import { ResidentLogin } from './portal/ResidentLogin';
@@ -21,6 +23,7 @@ import { PlatformList, PlatformDetail, NotPlatform } from './portal/platform/Pla
 import { Overview } from './pages/Overview';
 import { Setup } from './pages/Setup';
 import { NotConnected } from './portal/NotConnected';
+import { DemoBar } from './portal/DemoBar';
 import { Complaints } from './pages/Complaints';
 import { Maintenance } from './pages/Maintenance';
 import { Vendors } from './pages/Vendors';
@@ -36,27 +39,28 @@ const PAGES: Record<TabKey, () => ReactElement> = {
   meetings: Meetings, documents: Documents, residents: Residents, settings: Settings,
 };
 
-function Shell({ session }: { session: Session }) {
+/** The management portal: sidebar shell around the overview, setup wizard and modules. */
+function Management({ session }: { session: Session }) {
   return (
     <SessionCtx.Provider value={session}>
-      {session.mode === 'demo' && (
-        <div className="banner" role="note">Development preview: sample data on this computer only. The public site never shows it.</div>
-      )}
-      <Routes>
-        <Route path="/" element={<Overview />} />
-        <Route path="/setup" element={session.role === 'admin' ? <Setup /> : <Navigate to="/" replace />} />
-        {(Object.keys(PAGES) as TabKey[]).map((k) => {
-          const Page = PAGES[k];
-          return <Route key={k} path={'/' + k} element={canOpen(k, session.role) ? <Page /> : <Navigate to="/" replace />} />;
-        })}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <MgmtShell>
+        <Routes>
+          <Route path="/" element={<Overview />} />
+          <Route path="/setup" element={session.role === 'admin' ? <Setup /> : <Navigate to="/" replace />} />
+          <Route path="/soon/:key" element={<ComingSoon />} />
+          {(Object.keys(PAGES) as TabKey[]).map((k) => {
+            const Page = PAGES[k];
+            return <Route key={k} path={'/' + k} element={canOpen(k, session.role) ? <Page /> : <Navigate to="/" replace />} />;
+          })}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </MgmtShell>
     </SessionCtx.Provider>
   );
 }
 
-function Live() {
-  const [auth, setAuth] = useState<AuthSession | null | undefined>(undefined);
+function Site() {
+  const [auth, setAuth] = useState<AuthUser | null | undefined>(undefined);
   const [members, setMembers] = useState<MyMembership[] | null>(null);
   const [access, setAccess] = useState<Access[] | null>(null);
   const [platform, setPlatform] = useState(false);
@@ -64,9 +68,8 @@ function Live() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    supabase!.auth.getSession().then(({ data }) => setAuth(data.session));
-    const { data } = supabase!.auth.onAuthStateChange((_e, s) => setAuth(s));
-    return () => data.subscription.unsubscribe();
+    currentUser().then(setAuth);
+    return onAuthChange(setAuth);
   }, []);
 
   // The server decides which portals this person may open. The routes below only follow that answer;
@@ -78,30 +81,30 @@ function Live() {
       setAccess(a); setMembers(m); setPlatform(p); setName(n);
     } catch (e) { setError(friendly(e)); }
   }, []);
-  useEffect(() => { if (auth) { setAccess(null); refresh(); } else { setAccess(null); setMembers(null); setPlatform(false); } }, [auth?.user.id, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (auth) { setAccess(null); refresh(); } else { setAccess(null); setMembers(null); setPlatform(false); setName(null); } }, [auth?.id, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const signOut = useCallback(() => { supabase!.auth.signOut(); }, []);
-  const email = auth?.user.email || (auth?.user.phone ? '+' + auth.user.phone.replace(/^\+/, '') : '');
+  const signOut = useCallback(() => { authSignOut(); }, []);
+  const email = auth?.phone || auth?.email || '';
   const mgmt = access?.find((a) => a.portal === 'management' && a.status === 'active');
   const home = access?.find((a) => a.portal === 'resident' && a.status === 'active');
-  const residentApi = useMemo(() => (home ? makeLiveApi(home.association_id) : null), [home?.association_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const residentApi = useMemo(() => (home ? makeApi(home.association_id) : null), [home?.association_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const session = useMemo<Session | null>(() => (auth && mgmt ? {
-    mode: 'live', api: makeLiveApi(mgmt.association_id), role: dashboardRole(mgmt.role), userId: auth.user.id, email,
+    mode: isDemo ? 'demo' : 'live', api: makeApi(mgmt.association_id), role: dashboardRole(mgmt.role), memberRole: mgmt.role, userId: auth.id, email, name,
     associationId: mgmt.association_id, associationName: mgmt.apartment_name, flatIds: [], signOut,
-    apartmentCode: mgmt.apartment_code, setupCompletedAt: mgmt.setup_completed_at, refresh,
-  } : null), [auth, mgmt, email, signOut, refresh]);
+    apartmentCode: mgmt.apartment_code, setupCompletedAt: mgmt.setup_completed_at, refresh, hasResident: !!home,
+  } : null), [auth, mgmt, email, name, signOut, refresh, home]);
 
-  if (auth === undefined || (auth && !access && !error)) return <div className="card-page" aria-busy="true"><p>Loading…</p></div>;
-  if (error) return <div className="card-page"><div className="card"><p className="err" role="alert">{error}</p><button className="ghost" type="button" onClick={refresh}>Try again</button></div></div>;
+  if (auth === undefined || (auth && !access && !error)) return <div className="p-center p-tone-mgmt" aria-busy="true"><div className="p-spinner" aria-label="Loading" /></div>;
+  if (error) return <div className="p-center p-tone-mgmt"><main className="p-card"><p className="w-err" role="alert">{error}</p><button className="p-secondary" type="button" onClick={refresh}>Try again</button></main></div>;
   const list = access ?? [];
   const onb = <Onboarding memberships={members ?? []} email={email} onDone={refresh} signOut={signOut} />;
   const saveName = async (n: string) => { await updateMyName(n); setName(n); };
 
   return (
-    <Routes>
+    <Animated>
       <Route path="/register" element={!auth ? <RegisterLanding /> : <MyApplications signOut={signOut} />} />
-      <Route path="/register/:id" element={!auth ? <RegisterLanding /> : <RegisterWizard authEmail={auth.user.email ?? ''} authPhone={auth.user.phone ?? ''} signOut={signOut} />} />
+      <Route path="/register/:id" element={!auth ? <RegisterLanding /> : <RegisterWizard authEmail={auth.email ?? ''} authPhone={auth.phone ?? ''} signOut={signOut} />} />
       <Route path="/privacy" element={<PolicyPage kind="privacy" />} />
       <Route path="/terms" element={<PolicyPage kind="terms" />} />
       <Route path="/platform" element={!auth ? <Navigate to="/management/login" replace /> : platform ? <PlatformList signOut={signOut} /> : <NotPlatform signOut={signOut} />} />
@@ -118,8 +121,15 @@ function Live() {
       {/* Everything else is the management portal. */}
       <Route path="/*" element={<ManagementGate auth={!!auth} session={session} hasResident={!!home} platform={platform} pending={!!members?.some((m) => m.status === 'pending')} onb={onb}
         noAccess={<NoAccess portal="management" access={list} email={email} signOut={signOut} />} />} />
-    </Routes>
+    </Animated>
   );
+}
+
+/** Routes with a short crossfade when the area of the site changes (not on every sub-page). */
+function Animated({ children }: { children: ReactElement[] }) {
+  const loc = useLocation();
+  const area = loc.pathname.split('/')[1] === 'resident' ? 'resident' : loc.pathname.split('/')[1] || 'home';
+  return <div key={area} className="route-in"><Routes location={loc}>{children}</Routes></div>;
 }
 
 function ManagementGate({ auth, session, hasResident, platform, pending, onb, noAccess }: { auth: boolean; session: Session | null; hasResident: boolean; platform: boolean; pending: boolean; onb: ReactElement; noAccess: ReactElement }) {
@@ -127,35 +137,17 @@ function ManagementGate({ auth, session, hasResident, platform, pending, onb, no
   if (!auth) return <Navigate to={pathname === '/' ? '/register' : '/management/login'} replace />;
   // first login: an administrator sets the apartment up before seeing an empty dashboard
   if (session?.role === 'admin' && !session.setupCompletedAt && pathname === '/') return <Navigate to="/setup" replace />;
-  if (session) return <Shell session={session} />;
+  if (session) return <Management session={session} />;
   if (hasResident) return <Navigate to="/resident" replace />;
   if (platform) return <Navigate to="/platform" replace />;
   if (pending) return onb;
   return noAccess;
 }
 
-const DEMO_HOME: Access = { association_id: 'demo', apartment_name: 'Sunrise Residency (demo)', apartment_code: 'NKT-DEMO0001', portal: 'resident', role: 'owner',
-  status: 'active', flat_id: 'f1', block: 'A', number: '302', setup_step: null, setup_completed_at: null };
-
-/** Sample data only on a developer's own machine, never on the public site. */
-function Demo() {
-  const session = useMemo<Session>(() => ({
-    mode: 'demo', api: makeDemoApi(), role: 'admin', userId: 'demo-user', email: 'demo@niket', associationId: 'demo',
-    associationName: 'Sunrise Residency (demo)', flatIds: [], signOut: () => {},
-  }), []);
-  return (
-    <Routes>
-      <Route path="/management/login" element={<ManagementLogin />} />
-      <Route path="/resident/login" element={<ResidentLogin />} />
-      <Route path="/register" element={<RegisterLanding />} />
-      <Route path="/privacy" element={<PolicyPage kind="privacy" />} />
-      <Route path="/terms" element={<PolicyPage kind="terms" />} />
-      <Route path="/resident/*" element={<ResidentApp api={session.api} home={DEMO_HOME} name="Priya Nair" contact="priya@example.com" hasManagement signOut={() => {}} saveName={async () => {}} />} />
-      <Route path="/*" element={<Shell session={session} />} />
-    </Routes>
-  );
-}
-
 export default function App() {
-  return <HashRouter>{isConfigured ? <Live /> : import.meta.env.DEV ? <Demo /> : <NotConnected />}</HashRouter>;
+  return (
+    <HashRouter>
+      {isConfigured || isDemo ? <><Site />{isDemo && <DemoBar />}</> : <NotConnected />}
+    </HashRouter>
+  );
 }

@@ -46,7 +46,7 @@ export function AcceptInvite({ signedIn, email, onAccepted, signOut }: { signedI
         {!signedIn && (
           <>
             <p>Sign in with the mobile number or email address the invitation was sent to.</p>
-            <OtpForm hint={codeHint} />
+            <OtpForm hint={codeHint} people={[]} />
           </>
         )}
         {signedIn && inv === undefined && !error && <p aria-busy="true">Checking your invitation…</p>}

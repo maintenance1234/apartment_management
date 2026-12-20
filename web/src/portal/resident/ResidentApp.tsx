@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, NavLink, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { Api } from '../../lib/api';
 import type { Access, Complaint } from '../../lib/types';
 import { ROLE_LABEL } from '../../lib/roles';
@@ -32,9 +32,11 @@ const Icon = ({ k, size = 22 }: { k: string; size?: number }) => (
 
 /** The resident portal: mobile first, five tabs, only this flat's information. */
 export function ResidentApp(props: Ctx) {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [pathname]);
   return (
     <div className="ra p-tone-res">
-      <div className="ra-in">
+      <div className="ra-in" key={pathname}>
         <Routes>
           <Route index element={<Home c={props} />} />
           <Route path="services" element={<Services />} />

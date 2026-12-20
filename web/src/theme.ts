@@ -17,34 +17,19 @@ const STAFF: Role[] = ['admin', 'treasurer', 'committee', 'facility'];
 const MONEY: Role[] = ['admin', 'treasurer', 'committee', 'resident'];
 const COMMITTEE: Role[] = ['admin', 'treasurer', 'committee'];
 
+const LOOK = { bg: '#F6F5F0', ink: '#1C2420', muted: '#5B635E', accent: '#2F5D46', coverBg: '#E6EFE9', coverInk: '#2F5D46',
+  display: { fontFamily: "'Instrument Serif', Georgia, serif", fontWeight: 400, letterSpacing: '-.01em' } as CSSProperties };
+
 export const TABS: Theme[] = [
-  { key: 'complaints', cover: 'Complaints', name: 'Complaints', title: 'Complaints', track: '01', release: 'MVP', subtitle: 'Every issue in the building, from first report to closed.',
-    bg: '#F4F6FF', ink: '#101A4A', muted: '#4A5486', accent: '#1736D6', coverBg: '#1736D6', coverInk: '#FFFFFF',
-    display: { fontFamily: "'Instrument Sans', sans-serif", fontWeight: 400, letterSpacing: '-.04em' }, roles: ALL },
-  { key: 'maintenance', cover: 'Maintenance', name: 'Maintenance', title: 'Maintenance', track: '02', release: '1.1', subtitle: 'Planned and recurring work, and every AMC before it expires.',
-    bg: '#F0F7F3', ink: '#0B2B24', muted: '#3F5E56', accent: '#0F7A60', coverBg: '#0F6E56', coverInk: '#E6FBF2',
-    display: { fontFamily: 'Anton, sans-serif', textTransform: 'uppercase', letterSpacing: '.005em' }, font: 'Anton', roles: ALL },
-  { key: 'vendors', cover: 'Vendors', name: 'Vendors and staff', title: 'Vendors & staff', track: '03', release: '1.1', subtitle: 'Work orders, contracts, quotes and the people who do the work.',
-    bg: '#FFF8E8', ink: '#2A1F05', muted: '#6B5A2E', accent: '#995800', coverBg: '#F7B21A', coverInk: '#1C1C1A',
-    display: { fontFamily: "'Playfair Display', serif", fontStyle: 'italic', fontWeight: 500, letterSpacing: '-.02em' }, font: 'Playfair+Display:ital,wght@1,500;1,600', roles: STAFF },
-  { key: 'finance', cover: 'Finance', name: 'Finance', title: 'Finance', track: '04', release: '1.2', subtitle: 'Dues, receipts and expenses.',
-    bg: '#FFF5F0', ink: '#22100A', muted: '#6E4A3E', accent: '#BE2E14', coverBg: '#12101A', coverInk: '#F7A23A',
-    display: { fontFamily: 'Anton, sans-serif', textTransform: 'uppercase' }, font: 'Anton', roles: MONEY },
-  { key: 'notices', cover: 'Notices', name: 'Notices', title: 'Notices', track: '05', release: 'MVP', subtitle: 'One-way announcements to every block.',
-    bg: '#F8F2FF', ink: '#2A1556', muted: '#5F4C86', accent: '#8B2FC9', coverBg: '#3A1E7A', coverInk: '#FFD6F3',
-    display: { fontFamily: 'Yellowtail, cursive', fontWeight: 400 }, font: 'Yellowtail', roles: ALL },
-  { key: 'meetings', cover: 'Meetings', name: 'Meetings', title: 'Meetings', track: '06', release: '1.1', subtitle: 'Agendas, minutes, decisions and polls.',
-    bg: '#F3F2FF', ink: '#26206A', muted: '#5A5590', accent: '#5B4BD6', coverBg: '#C9C3F7', coverInk: '#2A2470',
-    display: { fontFamily: "'Instrument Sans', sans-serif", fontWeight: 400, textTransform: 'uppercase', letterSpacing: '.01em' }, roles: ALL },
-  { key: 'documents', cover: 'Documents', name: 'Documents', title: 'The Documents Edition', track: '07', release: '1.1', subtitle: 'Approved files, with access set by role.',
-    bg: '#F8F6EF', ink: '#1C1A14', muted: '#5E5A4C', accent: '#0F6E56', coverBg: '#FAFAF6', coverInk: '#1C1A14',
-    display: { fontFamily: "'Space Mono', monospace", fontWeight: 700, letterSpacing: '-.03em' }, font: 'Space+Mono:wght@400;700', roles: ALL },
-  { key: 'residents', cover: 'Residents', name: 'Residents', title: 'Residents', track: '08', release: 'MVP', subtitle: 'People and flats. Every other tab links back here.',
-    bg: '#FFF6F0', ink: '#2B1A22', muted: '#6E5560', accent: '#C8502A', coverBg: '#F2795B', coverInk: '#2B1209',
-    display: { fontFamily: "'Playfair Display', serif", fontStyle: 'italic', fontWeight: 500 }, font: 'Playfair+Display:ital,wght@1,500;1,600', roles: COMMITTEE },
-  { key: 'settings', cover: 'Settings', name: 'Settings', title: 'Settings', track: '09', release: 'MVP', subtitle: 'Admins only. Configures every tab; no day-to-day work here.',
-    bg: '#F3F2EF', ink: '#161514', muted: '#5C5A55', accent: '#B8400F', coverBg: '#161514', coverInk: '#F2F2F0',
-    display: { fontFamily: "'Archivo Black', sans-serif", textTransform: 'uppercase', letterSpacing: '-.01em' }, font: 'Archivo+Black', roles: ['admin'] },
+  { key: 'complaints', cover: 'Complaints', name: 'Complaints', title: 'Complaints', track: '01', release: 'MVP', subtitle: 'Every issue in the building, from first report to resolved.', ...LOOK, roles: ALL },
+  { key: 'maintenance', cover: 'Maintenance', name: 'Maintenance', title: 'Maintenance schedule', track: '02', release: '1.1', subtitle: 'Planned and recurring work, and every AMC before it expires.', ...LOOK, roles: ALL },
+  { key: 'vendors', cover: 'Vendors', name: 'Vendors & work orders', title: 'Vendors & work orders', track: '03', release: '1.1', subtitle: 'The people who do the work, and the jobs you send them.', ...LOOK, roles: STAFF },
+  { key: 'finance', cover: 'Finance', name: 'Finance', title: 'Finance', track: '04', release: '1.2', subtitle: 'Maintenance bills, payments received and expenses to approve.', ...LOOK, roles: MONEY },
+  { key: 'notices', cover: 'Notices', name: 'Notices', title: 'Notices', track: '05', release: 'MVP', subtitle: 'Announcements to every resident, or to one block.', ...LOOK, roles: ALL },
+  { key: 'meetings', cover: 'Meetings', name: 'Meetings', title: 'Meetings', track: '06', release: '1.1', subtitle: 'Meetings, approved minutes and the decisions taken.', ...LOOK, roles: ALL },
+  { key: 'documents', cover: 'Documents', name: 'Documents', title: 'Documents', track: '07', release: '1.1', subtitle: 'Approved files, with access set by role.', ...LOOK, roles: ALL },
+  { key: 'residents', cover: 'Residents', name: 'Residents & flats', title: 'Residents & flats', track: '08', release: 'MVP', subtitle: 'Who lives where, and requests to join.', ...LOOK, roles: COMMITTEE },
+  { key: 'settings', cover: 'Settings', name: 'Settings', title: 'Settings', track: '09', release: 'MVP', subtitle: 'Committee roles and the record of every change.', ...LOOK, roles: ['admin'] },
 ];
 
 export const tab = (k: TabKey) => TABS.find((t) => t.key === k)!;

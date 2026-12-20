@@ -1,18 +1,19 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
-import { TabLayout, TabLink, Status, Alert, GREEN, AMBER, RED } from '../components/TabLayout';
+import { TabLayout, Status, Alert, GREEN, AMBER, RED } from '../components/TabLayout';
 import { ROLE_LABEL } from '../lib/roles';
 import { useSession, useLoad, useAction } from '../session';
 import { clean } from '../lib/validate';
 
 export function Residents() {
-  const { api, role, mode } = useSession();
+  const { api, role } = useSession();
   const admin = role === 'admin';
   const people = useLoad(() => api.directory());
   const [invite, setInvite] = useState<string | null>(null);
   const [copied, setCopied] = useState('');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const act = useAction();
-  const link = invite ? `${window.location.origin}${import.meta.env.BASE_URL}#/join/${invite}` : '';
+  const link = invite ? `${window.location.href.split('#')[0]}#/join/${invite}` : '';
   const pending = (people.data ?? []).filter((p) => p.status === 'pending');
   const active = (people.data ?? []).filter((p) => p.status === 'active');
 
@@ -22,14 +23,14 @@ export function Residents() {
 
   return (
     <TabLayout k="residents"
-      flow={<>Uses blocks, flats and resident rules from <TabLink to="settings">Settings</TabLink>. Feeds <TabLink to="complaints">Complaints</TabLink>, <TabLink to="notices">Notices</TabLink>, <TabLink to="finance">Finance</TabLink> and <TabLink to="meetings">Meetings</TabLink>.</>}
-      primary={admin ? <button type="button" className="btn" aria-expanded={!!invite} onClick={() => invite ? setInvite(null) : act.run(async () => setInvite(await api.inviteCode()))}>Invite residents</button> : undefined}>
+      flow={<>Towers and flats are set up in <Link className="x" to="/setup?step=3">Apartment setup</Link>. Send someone a personal invitation from <Link className="x" to="/setup?step=5">Residents in setup</Link>, or share the request link below and approve people here.</>}
+      primary={admin ? <button type="button" className="btn" aria-expanded={!!invite} onClick={() => invite ? setInvite(null) : act.run(async () => setInvite(await api.inviteCode()))}>Share request link</button> : undefined}>
       {invite && (
         <div className="panel" aria-live="polite">
-          <label style={{ flex: '1 1 360px' }}>Invite link for new residents<input readOnly value={link} onFocus={(e) => e.target.select()} /></label>
+          <label style={{ flex: '1 1 360px' }}>Link to request access<input readOnly value={link} onFocus={(e) => e.target.select()} /></label>
           <button type="button" className="ghost" onClick={copy}>{copied || 'Copy link'}</button>
           <button type="button" className="ghost" disabled={act.busy} onClick={() => act.run(async () => { setInvite(await api.rotateInvite()); setCopied(''); })}>Make a new link</button>
-          <p className="muted" style={{ margin: 0, flexBasis: '100%', fontSize: 13 }}>Share it in your residents' group. New sign-ups wait here until an admin approves them. Making a new link stops the old one working.{mode === 'demo' ? ' (Demo: this link does nothing.)' : ''}</p>
+          <p className="muted" style={{ margin: 0, flexBasis: '100%', fontSize: 13 }}>Share it in your residents' group. Requests wait here until an admin approves them. Making a new link stops the old one working.</p>
         </div>
       )}
       <Alert msg={act.error || people.error} />

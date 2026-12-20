@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { channel, sendCode, verifyCode, CODE_LENGTH } from '../lib/auth';
 import { clean, friendly, isEmail, maskPhone, normalizePhone } from '../lib/validate';
+import { isDemo } from '../lib/mode';
+import { DEMO_CODE, DEMO_PEOPLE } from '../lib/demo';
 
 const RESEND_SECONDS = 30;
 
@@ -8,7 +10,7 @@ const RESEND_SECONDS = 30;
  * Mobile number (or email, until SMS is connected) + one-time code, on one screen.
  * Signing in only proves who you are. What you may open is decided by the server afterwards.
  */
-export function OtpForm({ submitLabel = 'Continue', hint }: { submitLabel?: string; hint: string }) {
+export function OtpForm({ submitLabel = 'Continue', hint, people = DEMO_PEOPLE.map((p) => p.phone) }: { submitLabel?: string; hint: string; people?: string[] }) {
   const id = useId();
   const sms = channel === 'sms';
   const [contact, setContact] = useState('');
@@ -78,6 +80,14 @@ export function OtpForm({ submitLabel = 'Continue', hint }: { submitLabel?: stri
           <button type="button" className="p-send" onClick={send} disabled={busy || wait > 0}>{sendLabel}</button>
         </div>
         <p id={id + 'cm'} role="status" className={'p-msg' + (contactErr ? ' bad' : sentTo ? ' good' : '')}>{contactMsg}</p>
+        {isDemo && !sentTo && (
+          <div className="p-demo" aria-label="Sample accounts for this preview">
+            <span>Try</span>
+            {DEMO_PEOPLE.filter((p) => people.includes(p.phone)).map((p) => (
+              <button key={p.phone} type="button" onClick={() => { setContact(p.phone.slice(3)); setContactErr(''); }} title={p.what}>{p.name.split(' ')[0]}<small>{p.what.split(',')[0]}</small></button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="p-field">
@@ -91,7 +101,7 @@ export function OtpForm({ submitLabel = 'Continue', hint }: { submitLabel?: stri
             onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH)); setCodeErr(''); }}
             aria-invalid={!!codeErr} aria-describedby={id + 'om'} />
         </div>
-        <p id={id + 'om'} role="status" className={'p-msg' + (codeErr ? ' bad' : '')}>{codeErr || hint}</p>
+        <p id={id + 'om'} role="status" className={'p-msg' + (codeErr ? ' bad' : '')}>{codeErr || (isDemo && sentTo ? `Preview: the code is ${DEMO_CODE}.` : hint)}</p>
       </div>
 
       <button type="submit" className="p-primary" disabled={busy}>{busy && sentTo ? 'Checking…' : submitLabel}</button>

@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { joinAssociation, updateMyName } from '../lib/api';
 import type { MyMembership } from '../lib/types';
 import { clean, friendly } from '../lib/validate';
-import { Logo } from '../components/Logo';
+import { Wordmark } from '../portal/Brand';
 
 export function Onboarding({ memberships, email, onDone, signOut }: { memberships: MyMembership[]; email: string; onDone: () => void; signOut: () => void }) {
   const { code: codeFromLink } = useParams();
@@ -34,33 +34,33 @@ export function Onboarding({ memberships, email, onDone, signOut }: { membership
 
   if (pending && !codeFromLink) {
     return (
-      <div className="card-page"><div className="card">
-        <div style={{ display: 'flex', justifyContent: 'center' }}><Logo /></div>
-        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 600 }}>Waiting for approval</h1>
+      <div className="p-center p-tone-res"><div className="p-card">
+        <Wordmark color="#2A211C" roof="#B5532F" size={34} />
+        <h1>Waiting for approval</h1>
         <p style={{ margin: 0, lineHeight: 1.5 }}>Your request to join {pending.association?.name ?? 'the association'} is with the committee. You'll get in as soon as an admin approves it.</p>
-        {pending.correction_note && <p className="err" role="alert">The committee asked you to correct: {pending.correction_note}</p>}
-        <div style={{ display: 'flex', gap: 10 }}><button type="button" className="ghost" onClick={onDone}>Check again</button><button type="button" className="ghost" onClick={signOut}>Sign out</button></div>
+        {pending.correction_note && <p className="w-err" role="alert">The committee asked you to correct: {pending.correction_note}</p>}
+        <div style={{ display: 'flex', gap: 10 }}><button type="button" className="p-secondary" onClick={onDone}>Check again</button><button type="button" className="p-secondary" onClick={signOut}>Sign out</button></div>
       </div></div>
     );
   }
 
   return (
-    <div className="card-page">
-      <form className="card" onSubmit={submit} noValidate>
-        <div style={{ display: 'flex', justifyContent: 'center' }}><Logo /></div>
-        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 600 }}>Request apartment access</h1>
-        <p style={{ margin: 0, color: '#5C5A55', lineHeight: 1.5 }}>Signed in as {email}. Your apartment management will check your details before you get in. If they've sent you a personal invitation, open that link instead.</p>
-        {rejected && <p className="err">Your last request was not approved. You can ask again with the right flat details.</p>}
-        <label>Your name<input maxLength={80} required value={f.name} onChange={set('name')} autoComplete="name" /></label>
-        <label>Access link or code from your apartment<input maxLength={200} required value={f.code} onChange={set('code')} /></label>
+    <div className="p-center p-tone-res">
+      <form className="p-card" onSubmit={submit} noValidate>
+        <Wordmark color="#2A211C" roof="#B5532F" size={34} />
+        <h1>Request apartment access</h1>
+        <p className="p-sub">Signed in as {email}. Your apartment management will check your details before you get in. If they've sent you a personal invitation, open that link instead.</p>
+        {rejected && <p className="w-err">Your last request was not approved. You can ask again with the right flat details.</p>}
+        <label className="w-lb">Your name<input className="w-in" maxLength={80} required value={f.name} onChange={set('name')} autoComplete="name" /></label>
+        <label className="w-lb">Access link or code from your apartment<input className="w-in" maxLength={200} required value={f.code} onChange={set('code')} /></label>
         <div style={{ display: 'flex', gap: 12 }}>
-          <label style={{ flex: 1 }}>Block<input maxLength={10} required value={f.block} onChange={set('block')} /></label>
-          <label style={{ flex: 1 }}>Flat number<input maxLength={10} required value={f.number} onChange={set('number')} /></label>
+          <label className="w-lb" style={{ flex: 1 }}>Block<input className="w-in" maxLength={10} required value={f.block} onChange={set('block')} /></label>
+          <label className="w-lb" style={{ flex: 1 }}>Flat number<input className="w-in" maxLength={10} required value={f.number} onChange={set('number')} /></label>
         </div>
-        <label>You are the<select value={f.occupancy} onChange={set('occupancy')}><option value="owner">Owner</option><option value="tenant">Tenant</option></select></label>
-        <button type="submit" className="btn" disabled={busy}>Send request</button>
-        {error && <p className="err" role="alert">{error}</p>}
-        <button type="button" className="link" style={{ color: '#1F3D66', alignSelf: 'flex-start' }} onClick={signOut}>Sign out</button>
+        <label className="w-lb">You are the<select className="w-in" value={f.occupancy} onChange={set('occupancy')}><option value="owner">Owner</option><option value="tenant">Tenant</option></select></label>
+        <button type="submit" className="p-primary" disabled={busy}>Send request</button>
+        {error && <p className="w-err" role="alert">{error}</p>}
+        <button type="button" className="p-secondary" onClick={signOut}>Sign out</button>
       </form>
     </div>
   );

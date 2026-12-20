@@ -20,7 +20,7 @@ export function ResidentLogin({ note }: { note?: string }) {
           <h2>Sign in</h2>
           <p className="p-sub">{note ?? `Use the ${contactWord} your apartment invited.`}</p>
         </div>
-        <OtpForm hint={codeHint} />
+        <OtpForm hint={codeHint} people={['+919123456789', '+919900011122']} />
         <div className="r-more">
           <Link className="r-ghost" to="/resident/request">Request apartment access</Link>
           <Help summary="Not invited yet, or stuck? Contact your apartment management">

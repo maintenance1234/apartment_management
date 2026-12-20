@@ -19,6 +19,11 @@ export interface Session {
   setupCompletedAt?: string | null;
   /** Ask the server again what this person may open (after setup or role changes). */
   refresh?: () => Promise<void>;
+  /** The person's role in this apartment's management (e.g. treasurer). */
+  memberRole?: import('./lib/roles').MemberRole;
+  name?: string | null;
+  /** Whether this person also has resident access to the same apartment. */
+  hasResident?: boolean;
 }
 
 export const SessionCtx = createContext<Session | null>(null);
