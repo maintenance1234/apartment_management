@@ -7,3 +7,4 @@ dist/
 .DS_Store
 supabase/.temp/
 supabase/.branches/
+web/public/firebase-config.json

@@ -26,7 +26,7 @@ export function Maintenance() {
 
   return (
     <TabLayout k="maintenance"
-      flow={<>Uses assets from <TabLink to="settings">Settings</TabLink> and AMC dates from <TabLink to="vendors">Vendors</TabLink>. Sends work orders to <TabLink to="vendors">Vendors</TabLink>.</>}
+      flow={<>Schedules repeat every few months. AMC end dates come from <TabLink to="vendors">Vendors & work orders</TabLink>, and a work order can be raised for any task that's due.</>}
       primary={staff ? <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>New schedule</button> : undefined}>
       {open && (
         <form className="panel" onSubmit={submit} noValidate>

@@ -33,6 +33,7 @@ jobs:
           npm ci
           npm audit --audit-level=high
           npm run typecheck
+          npm run unused
           npm test
 
   # Applies new database migrations to your Supabase project.
@@ -75,9 +76,12 @@ jobs:
         working-directory: web
         env:
           # Public values, set under Settings → Secrets and variables → Actions → Variables.
-          # Leave them unset to deploy the demo version.
+          # Until they are set, the site shows a "not connected yet" page (no sample data in public).
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          # "sms" once an SMS provider is connected in Supabase; anything else sends sign-in codes by email.
+          VITE_AUTH_CHANNEL: ${{ vars.VITE_AUTH_CHANNEL }}
+          VITE_SUPPORT_EMAIL: ${{ vars.VITE_SUPPORT_EMAIL }}
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
         run: |
           npm ci

@@ -5,6 +5,8 @@ import { isStaff } from '../theme';
 import { clean, fmtTime } from '../lib/validate';
 import type { Complaint } from '../lib/types';
 
+const isOverdue = (c: Complaint) => c.status !== 'resolved' && Date.parse(c.sla_due_at) < Date.now();
+
 const LABEL: Record<Complaint['status'], string> = { unassigned: 'Unassigned', assigned: 'Assigned', in_progress: 'In progress', resolved: 'Resolved' };
 const COLOR: Record<Complaint['status'], string> = { unassigned: RED, assigned: AMBER, in_progress: BLUE, resolved: GREEN };
 
@@ -23,7 +25,7 @@ export function Complaints() {
   const flatName = (id: string | null) => { const f = flats.data?.find((x) => x.id === id); return f ? `${f.block}-${f.number}` : ''; };
   const blocks = useMemo(() => [...new Set((flats.data ?? []).map((f) => f.block))].sort(), [flats.data]);
   const rows = (list.data ?? []).filter((c) => {
-    const over = c.status !== 'resolved' && Date.parse(c.sla_due_at) < Date.now();
+    const over = isOverdue(c);
     const q = filter.q.toLowerCase();
     return (filter.status === 'all' || (filter.status === 'open' && c.status !== 'resolved') || (filter.status === 'unassigned' && c.status === 'unassigned') || (filter.status === 'overdue' && over))
       && (filter.block === 'all' || c.block === filter.block)
@@ -44,7 +46,7 @@ export function Complaints() {
 
   return (
     <TabLayout k="complaints"
-      flow={<>Uses resident and flat from <TabLink to="residents">Residents</TabLink> and categories from <TabLink to="settings">Settings</TabLink>. Sends work orders to <TabLink to="vendors">Vendors</TabLink>.</>}
+      flow={<>Residents raise complaints from their phones. Assign one, post updates the resident sees, keep internal notes private, and send work orders to <TabLink to="vendors">Vendors & work orders</TabLink>.</>}
       primary={<button type="button" className="btn" aria-expanded={formOpen} onClick={() => { setFormOpen(!formOpen); act.setError(''); }}>{staff ? 'Log complaint' : 'Report an issue'}</button>}>
       {formOpen && (
         <form className="panel" onSubmit={submit} noValidate>
@@ -74,7 +76,7 @@ export function Complaints() {
           <table>
             <thead><tr><th>Ticket</th><th>Issue</th><th>Location</th><th>Assignee</th><th>Status</th><th>SLA</th></tr></thead>
             <tbody>{rows.map((c) => {
-              const over = c.status !== 'resolved' && Date.parse(c.sla_due_at) < Date.now();
+              const over = isOverdue(c);
               const hrs = Math.round(Math.abs(Date.parse(c.sla_due_at) - Date.now()) / 36e5);
               return (
                 <tr key={c.id} style={cur?.id === c.id ? { background: 'color-mix(in oklch, var(--accent) 7%, var(--bg))' } : undefined}>

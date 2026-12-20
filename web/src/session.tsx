@@ -13,6 +13,17 @@ export interface Session {
   associationName: string;
   flatIds: string[];
   signOut: () => void;
+  /** Apartment ID shown to people (e.g. NKT-1A2B3C4D). */
+  apartmentCode?: string;
+  /** When the first-time setup wizard was finished; null while it is still to do. */
+  setupCompletedAt?: string | null;
+  /** Ask the server again what this person may open (after setup or role changes). */
+  refresh?: () => Promise<void>;
+  /** The person's role in this apartment's management (e.g. treasurer). */
+  memberRole?: import('./lib/roles').MemberRole;
+  name?: string | null;
+  /** Whether this person also has resident access to the same apartment. */
+  hasResident?: boolean;
 }
 
 export const SessionCtx = createContext<Session | null>(null);

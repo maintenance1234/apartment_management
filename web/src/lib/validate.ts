@@ -8,11 +8,11 @@ export function clean(v: unknown, max: number, multiline = false): string {
   return stripped.trim().slice(0, max);
 }
 
-export const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
 export const isEmail = (s: string) => s.length <= 254 && EMAIL.test(s);
 export const isISODate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 
-export const MAX_UPLOAD = 10 * 1024 * 1024;
+const MAX_UPLOAD = 10 * 1024 * 1024;
 const TYPES: Record<string, string[]> = { 'application/pdf': ['pdf'], 'image/jpeg': ['jpg', 'jpeg'], 'image/png': ['png'] };
 
 /** Check the declared type, the extension and the file's first bytes all agree. */
@@ -45,6 +45,8 @@ export const toCsv = (rows: unknown[][]) => rows.map((r) => r.map(csvCell).join(
 
 /** Turn database errors into something a person can act on, without leaking internals. */
 export function friendly(e: unknown): string {
+  const own = (e as { userMessage?: string })?.userMessage;
+  if (own) return own; // already written for the person reading it
   const m = (e as { message?: string })?.message || String(e);
   if (/row-level security|permission denied/i.test(m)) return "You don't have permission to do that.";
   if (/check constraint|violates/i.test(m)) return 'Some of those details are not valid. Check the lengths and try again.';
@@ -58,3 +60,31 @@ export const inr = (n: number) => '₹' + Number(n).toLocaleString('en-IN', { ma
 export const fmtDate = (d: string | null | undefined) =>
   d ? new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 export const fmtTime = (d: string) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+/** Indian mobile number in E.164 form (+91XXXXXXXXXX), or null. Accepts spaces, dashes and a leading 91 or +91. */
+export function normalizePhone(v: string): string | null {
+  const d = v.replace(/\D/g, '');
+  const n = d.length === 12 && d.startsWith('91') ? d.slice(2) : d;
+  return /^[6-9]\d{9}$/.test(n) ? '+91' + n : null;
+}
+
+/** "+91 98xxx xx210": enough to recognise your own number without showing all of it. */
+export const maskPhone = (e164: string) => `+91 ${e164.slice(3, 5)}xxx xx${e164.slice(-3)}`;
+
+type Invitee = { ok: true; name: string; phone: string | null; email: string | null } | { ok: false; error: string };
+
+/**
+ * Check the name and contact details every invitation form asks for. `beforeContact` is a message for a
+ * field the form owns (such as the flat); it is reported after the name and before the phone and email.
+ */
+export function checkInvitee(f: { full_name: string; phone: string; email: string }, beforeContact: string | null = null): Invitee {
+  const name = clean(f.full_name, 80);
+  const phone = f.phone ? normalizePhone(f.phone) : null;
+  const email = f.email ? clean(f.email, 254).toLowerCase() : null;
+  if (name.length < 2) return { ok: false, error: 'Enter their full name.' };
+  if (beforeContact) return { ok: false, error: beforeContact };
+  if (f.phone && !phone) return { ok: false, error: 'Enter a valid 10-digit mobile number.' };
+  if (email && !isEmail(email)) return { ok: false, error: 'Enter a valid email address.' };
+  if (!phone && !email) return { ok: false, error: 'Add a mobile number or an email address.' };
+  return { ok: true, name, phone, email };
+}
