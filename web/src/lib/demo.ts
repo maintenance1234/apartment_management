@@ -5,6 +5,14 @@ import type * as L from './apiLive';
 import type * as T from './types';
 import { portalOf, type MemberRole, type Portal } from './roles';
 import { isDemo } from './mode';
+import {
+  auth as firebaseAuth,
+  canSyncToFirestore,
+  loadUserRecordsFromFirestore,
+  syncApplicationToFirestore,
+  syncComplaintToFirestore,
+  syncNoticeToFirestore,
+} from './firebase';
 
 export const DEMO_CODE = '123456';
 export type DemoSide = 'management' | 'resident';
@@ -115,6 +123,125 @@ const invStatus = (i: Inv): T.Invitation['status'] => {
   return i.expires_at <= iso() ? 'expired' : 'sent';
 };
 
+// ---------------------------------------------------------------- Firestore sync (active when signed in via Firebase)
+let hydratedUid: string | null = null;
+const canMirror = () => {
+  if (!isDemo || !canSyncToFirestore()) return false;
+  const fbUser = firebaseAuth?.currentUser;
+  const u = me();
+  if (!fbUser || !u) return false;
+  return u.id === fbUser.uid || (!!fbUser.email && u.email?.toLowerCase() === fbUser.email.toLowerCase());
+};
+const mirrorApp = (x: T.Application) => {
+  if (!canMirror()) return;
+  void syncApplicationToFirestore({
+    id: x.id,
+    apartmentName: x.data.apartment?.display_name || undefined,
+    city: x.data.apartment?.city || undefined,
+    status: x.status,
+    step: x.step,
+    ref: x.ref || undefined,
+  }).catch((err) => console.error('Could not sync application to Firestore:', err));
+};
+const mirrorComplaint = (c: A<T.Complaint>) => {
+  if (!canMirror()) return;
+  void syncComplaintToFirestore({
+    id: c.id,
+    ticketNo: c.ticket_no,
+    issue: c.issue,
+    location: c.location,
+    block: c.block || undefined,
+    status: c.status,
+  }).catch((err) => console.error('Could not sync complaint to Firestore:', err));
+};
+const mirrorNotice = (n: A<T.Notice>) => {
+  if (!canMirror()) return;
+  void syncNoticeToFirestore({
+    id: n.id,
+    title: n.title,
+    body: n.body || undefined,
+    audience: n.audience,
+  }).catch((err) => console.error('Could not sync notice to Firestore:', err));
+};
+export async function hydrateFromFirestore() {
+  if (!isDemo || !canSyncToFirestore()) return;
+  const fbUser = firebaseAuth?.currentUser;
+  if (!fbUser || hydratedUid === fbUser.uid) return;
+  hydratedUid = fbUser.uid;
+  try {
+    const records = await loadUserRecordsFromFirestore();
+    const apt = S.apartments[0];
+    let changed = false;
+
+    if (apt) {
+      for (const c of records.complaints) {
+        if (S.complaints.some((x) => x.id === c.id)) continue;
+        S.complaints.unshift({
+          id: c.id,
+          association_id: apt.id,
+          ticket_no: c.ticketNo,
+          flat_id: null,
+          raised_by: S.session,
+          issue: c.issue,
+          location: c.location,
+          block: c.block ?? null,
+          assignee: null,
+          status: c.status,
+          sla_due_at: iso(1),
+          resolved_at: c.status === 'resolved' ? (c.createdAt ?? iso()) : null,
+          created_at: c.createdAt ?? iso(),
+        });
+        S.seq.ticket = Math.max(S.seq.ticket, c.ticketNo + 1);
+        changed = true;
+      }
+
+      for (const n of records.notices) {
+        if (S.notices.some((x) => x.id === n.id)) continue;
+        S.notices.unshift({
+          id: n.id,
+          association_id: apt.id,
+          title: n.title,
+          body: n.body ?? '',
+          audience: n.audience,
+          published_at: n.createdAt ?? iso(),
+        });
+        changed = true;
+      }
+    }
+
+    for (const a of records.applications) {
+      if (S.applications.some((x) => x.id === a.id)) continue;
+      S.applications.unshift({
+        id: a.id,
+        ref: a.ref ?? null,
+        status: a.status,
+        step: a.step,
+        data: {
+          apartment: {
+            display_name: a.apartmentName ?? '',
+            city: a.city ?? '',
+          },
+        },
+        admin_comment: null,
+        association_id: null,
+        submitted_at: a.status === 'draft' ? null : (a.createdAt ?? iso()),
+        updated_at: a.updatedAt ?? iso(),
+        created_at: a.createdAt ?? iso(),
+        applicant: S.session ?? fbUser.uid,
+      });
+      changed = true;
+    }
+
+    if (changed) {
+      save();
+      listeners.forEach((f) => f());
+    }
+  } catch (err) {
+    hydratedUid = null;
+    console.error('Could not hydrate records from Firestore:', err);
+  }
+}
+
 // ---------------------------------------------------------------- sign-in
 export const demoAuth = {
   user: () => me(),
@@ -175,6 +302,7 @@ export const demoAuth = {
       }
     }
     save(); listeners.forEach((f) => f());
+    void hydrateFromFirestore();
   },
   /** Preview-only helper so a Google-authenticated user can explore the sample apartment. */
   grantPreviewRole: (portal: DemoSide) => {
@@ -199,6 +327,7 @@ export const demoAuth = {
     save(); listeners.forEach((f) => f());
   },
   signOut: () => {
+    hydratedUid = null;
     const was = S.session; S.session = null; save();
     try { if (was && store('local')?.getItem(LAST_KEY) === was) store('local')?.removeItem(LAST_KEY); } catch { /* keep in memory */ }
     listeners.forEach((f) => f());
@@ -301,29 +430,29 @@ export const getApplication: typeof L.getApplication = (id) => { const x = myApp
 export const createApplication: typeof L.createApplication = (data) => {
   if (!S.session) return fail('Sign in first');
   const x = { id: uid(), ref: null, status: 'draft' as const, step: 1, data, admin_comment: null, association_id: null, submitted_at: null, updated_at: iso(), created_at: iso(), applicant: S.session };
-  S.applications.unshift(x); return ok(strip(x));
+  S.applications.unshift(x); mirrorApp(x); return ok(strip(x));
 };
 export const saveApplication: typeof L.saveApplication = (id, data, step) => {
   const x = S.applications.find((a) => a.id === id && a.applicant === S.session);
   if (!x || !['draft', 'more_info'].includes(x.status)) return fail('This application can no longer be changed');
-  Object.assign(x, { data: structuredClone(data), step, updated_at: iso() }); return ok(strip(x));
+  Object.assign(x, { data: structuredClone(data), step, updated_at: iso() }); mirrorApp(x); return ok(strip(x));
 };
 export const submitApplication: typeof L.submitApplication = (id) => {
   const x = S.applications.find((a) => a.id === id && a.applicant === S.session);
   if (!x || !['draft', 'more_info'].includes(x.status)) return fail('This application cannot be submitted');
   const p = problem(x); if (p) return fail(p);
-  x.ref ??= `APP-${new Date().getFullYear()}-${hex(3).toUpperCase()}`; x.submitted_at = iso(); move(id, 'submitted', null); return ok(x.ref);
+  x.ref ??= `APP-${new Date().getFullYear()}-${hex(3).toUpperCase()}`; x.submitted_at = iso(); move(id, 'submitted', null); mirrorApp(x); return ok(x.ref);
 };
 export const resubmitApplication: typeof L.resubmitApplication = (id) => {
   const x = S.applications.find((a) => a.id === id && a.applicant === S.session && a.status === 'more_info');
   if (!x) return fail('This application is not waiting for more information');
   const p = problem(x); if (p) return fail(p);
-  move(id, 'submitted', 'Applicant sent more information'); return ok({ id });
+  move(id, 'submitted', 'Applicant sent more information'); mirrorApp(x); return ok({ id });
 };
 export const withdrawApplication: typeof L.withdrawApplication = (id) => {
   const x = S.applications.find((a) => a.id === id && a.applicant === S.session && ['draft', 'submitted', 'under_review', 'more_info'].includes(a.status));
   if (!x) return fail('This application cannot be withdrawn');
-  move(id, 'withdrawn', null); return ok({ id });
+  move(id, 'withdrawn', null); mirrorApp(x); return ok({ id });
 };
 export const appHistory: typeof L.appHistory = (id) => ok(myApp(id) ? S.appHistory.filter((h) => h.application_id === id).map(({ application_id: _x, ...h }) => h) : []);
 export const appDocuments: typeof L.appDocuments = (id) => ok(myApp(id) ? S.appDocs.filter((d) => d.application_id === id) : []);
@@ -420,9 +549,9 @@ export function makeDemoApi(a: string): L.Api {
       if (!isStaff(a) && !myFlats(a).includes(c.flat_id ?? '')) return fail('You can only raise complaints for your own flat');
       const r = { id: uid(), association_id: a, ticket_no: S.seq.ticket++, raised_by: S.session, assignee: null, status: 'unassigned' as const, sla_due_at: iso(1), resolved_at: null, created_at: iso(), ...c };
       S.complaints.unshift(r); S.events.push({ id: uid(), association_id: a, complaint_id: r.id, kind: 'submitted', body: isStaff(a) ? 'Logged by the committee' : 'Submitted by the resident', internal: false, created_at: iso() });
-      log(a, 'insert', 'complaints'); return ok({ id: r.id });
+      log(a, 'insert', 'complaints'); mirrorComplaint(r); return ok({ id: r.id });
     },
-    updateComplaint: (i, p) => { if (!isStaff(a)) return deny(); const c = find(S.complaints, i); Object.assign(c, p); if (p.status === 'resolved') c.resolved_at = iso(); log(a, 'update', 'complaints'); return ok({ id: i }); },
+    updateComplaint: (i, p) => { if (!isStaff(a)) return deny(); const c = find(S.complaints, i); Object.assign(c, p); if (p.status === 'resolved') c.resolved_at = iso(); log(a, 'update', 'complaints'); mirrorComplaint(c); return ok({ id: i }); },
     events: (i) => ok(strip(S.events.filter((e) => e.complaint_id === i && (isStaff(a) || !e.internal)))),
     addEvent: (i, kind, body, internal = false) => { if (!isStaff(a)) return deny(); S.events.push({ id: uid(), association_id: a, complaint_id: i, kind, body, internal, created_at: iso() }); return ok({ id: i }); },
     tasks: () => ok(strip(mine(S.tasks)).sort((x, y) => x.next_due_on.localeCompare(y.next_due_on))),
@@ -449,7 +578,7 @@ export function makeDemoApi(a: string): L.Api {
       Object.assign(d, { status: 'paid', mode, paid_at: iso(), receipt_no: S.seq.receipt++ }); log(a, 'update', 'dues'); const { association_id: _x, ...r } = d; return ok(r); },
     markUpiSent: (i) => { if (!isTreasurer(a)) return deny(); find(S.dues, i).upi_link_sent_at = iso(); return ok({ id: i }); },
     notices: () => { const blocks = myFlats(a).map(flatLabel).map((l) => l?.split('-')[0]); return ok(strip(mine(S.notices).filter((n) => isStaff(a) || n.audience === 'all' || blocks.includes(n.audience)))); },
-    publishNotice: (n) => { if (!isStaff(a)) return deny(); S.notices.unshift({ id: uid(), association_id: a, published_at: iso(), ...n }); log(a, 'insert', 'notices'); return ok({ id: 'x' }); },
+    publishNotice: (n) => { if (!isStaff(a)) return deny(); const r = { id: uid(), association_id: a, published_at: iso(), ...n }; S.notices.unshift(r); log(a, 'insert', 'notices'); mirrorNotice(r); return ok({ id: r.id }); },
     meetings: () => ok(strip(mine(S.meetings))),
     createMeeting: (m) => { if (!isStaff(a)) return deny(); S.meetings.unshift({ id: uid(), association_id: a, minutes_approved: false, ...m }); log(a, 'insert', 'meetings'); return ok({ id: 'x' }); },
     approveMinutes: (i) => { if (!isStaff(a)) return deny(); find(S.meetings, i).minutes_approved = true; return ok({ id: i }); },

@@ -4,7 +4,7 @@
 // the code itself is texted and checked by Firebase, and the verified number is signed in to the sample apartment.
 import { supabase } from './supabase';
 import { isDemo } from './mode';
-import { demoAuth } from './demo';
+import { demoAuth, hydrateFromFirestore } from './demo';
 import {
   firebaseSend,
   firebaseSignInWithGoogle,
@@ -85,13 +85,17 @@ export function onAuthChange(cb: (u: AuthUser | null) => void): () => void {
   if (isDemo) {
     const offDemo = demoAuth.onChange(() => cb(toUser(demoAuth.user())));
     const offFb = onFirebaseAuthChange((fbUser) => {
-      if (fbUser && !googleSignInInFlight && !demoAuth.user()) {
-        demoAuth.signInGoogle({
-          uid: fbUser.uid,
-          email: fbUser.email ?? null,
-          name: fbUser.displayName ?? null,
-          phone: fbUser.phoneNumber ?? null,
-        });
+      if (fbUser && !googleSignInInFlight) {
+        if (!demoAuth.user()) {
+          demoAuth.signInGoogle({
+            uid: fbUser.uid,
+            email: fbUser.email ?? null,
+            name: fbUser.displayName ?? null,
+            phone: fbUser.phoneNumber ?? null,
+          });
+        } else {
+          void hydrateFromFirestore();
+        }
       }
     });
     return () => { offDemo(); offFb(); };

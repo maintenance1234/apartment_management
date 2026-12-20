@@ -71,6 +71,71 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidComplaint(data, userId, complaintId) {
+      return data.keys().hasAll(['uid', 'id', 'ticketNo', 'issue', 'location', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'id', 'ticketNo', 'issue', 'location', 'block', 'status', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.id is string
+        && data.id == complaintId
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ticketNo is number
+        && data.ticketNo >= 1
+        && data.issue is string
+        && data.issue.size() >= 1
+        && data.issue.size() <= 160
+        && data.location is string
+        && data.location.size() >= 1
+        && data.location.size() <= 80
+        && (!('block' in data) || (data.block is string && data.block.size() <= 20))
+        && data.status is string
+        && data.status in ['unassigned', 'assigned', 'in_progress', 'resolved']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotice(data, userId, noticeId) {
+      return data.keys().hasAll(['uid', 'id', 'title', 'audience', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'id', 'title', 'body', 'audience', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.id is string
+        && data.id == noticeId
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && (!('body' in data) || (data.body is string && data.body.size() <= 2000))
+        && data.audience is string
+        && data.audience.size() >= 1
+        && data.audience.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApplication(data, userId, applicationId) {
+      return data.keys().hasAll(['uid', 'id', 'status', 'step', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'id', 'apartmentName', 'city', 'status', 'step', 'ref', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.id is string
+        && data.id == applicationId
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && (!('apartmentName' in data) || (data.apartmentName is string && data.apartmentName.size() <= 160))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 80))
+        && data.status is string
+        && data.status in ['draft', 'submitted', 'under_review', 'more_info', 'approved', 'provisioning', 'active', 'rejected', 'withdrawn']
+        && data.step is number
+        && data.step >= 1
+        && data.step <= 6
+        && (!('ref' in data) || (data.ref is string && data.ref.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     match /users/{userId} {
       allow get: if isValidId(userId) && isOwner(userId);
       allow list: if false;
@@ -114,6 +179,79 @@ service cloud.firestore {
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'emailVerified', 'phone', 'provider', 'updatedAt']);
+
+        allow delete: if false;
+      }
+
+      match /complaints/{complaintId} {
+        allow get: if isValidId(userId) && isValidId(complaintId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+
+        allow create: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(complaintId)
+          && isOwner(userId)
+          && isValidComplaint(incoming(), userId, complaintId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(complaintId)
+          && isValidComplaint(incoming(), userId, complaintId)
+          && isOwner(userId)
+          && existing().status != 'resolved'
+          && incoming().uid == existing().uid
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['issue', 'location', 'block', 'status', 'updatedAt']);
+
+        allow delete: if false;
+      }
+
+      match /notices/{noticeId} {
+        allow get: if isValidId(userId) && isValidId(noticeId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+
+        allow create: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(noticeId)
+          && isOwner(userId)
+          && isValidNotice(incoming(), userId, noticeId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /applications/{applicationId} {
+        allow get: if isValidId(userId) && isValidId(applicationId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+
+        allow create: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(applicationId)
+          && isOwner(userId)
+          && isValidApplication(incoming(), userId, applicationId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedEmail()
+          && isValidId(userId)
+          && isValidId(applicationId)
+          && isValidApplication(incoming(), userId, applicationId)
+          && isOwner(userId)
+          && !(existing().status in ['active', 'rejected', 'withdrawn'])
+          && incoming().uid == existing().uid
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['apartmentName', 'city', 'status', 'step', 'ref', 'updatedAt']);
 
         allow delete: if false;
       }

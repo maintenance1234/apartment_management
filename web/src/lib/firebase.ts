@@ -13,12 +13,18 @@ import {
   type User as FirebaseUser,
 } from 'firebase/auth';
 import {
+  collection,
   doc,
   getDoc,
   getDocFromServer,
+  getDocs,
   getFirestore,
+  limit,
+  query,
   serverTimestamp,
+  setDoc,
   updateDoc,
+  where,
   writeBatch,
   type Firestore,
 } from 'firebase/firestore';
@@ -34,6 +40,16 @@ const MAX_DISPLAY_NAME_LEN = 120;
 const MAX_PHOTO_URL_LEN = 2048;
 const MAX_EMAIL_LEN = 254;
 const MAX_PHONE_LEN = 20;
+const MAX_ISSUE_LEN = 160;
+const MAX_LOCATION_LEN = 80;
+const MAX_BLOCK_LEN = 20;
+const MAX_NOTICE_TITLE_LEN = 160;
+const MAX_NOTICE_BODY_LEN = 2000;
+const MAX_NOTICE_AUDIENCE_LEN = 40;
+const MAX_APARTMENT_NAME_LEN = 160;
+const MAX_CITY_LEN = 80;
+const MAX_APP_REF_LEN = 40;
+const QUERY_LIMIT = 50;
 
 export enum OperationType {
   CREATE = 'create',
@@ -222,6 +238,23 @@ function clamp(value: string, max: number): string {
   return value.trim().slice(0, max);
 }
 
+let profileSyncInFlight: Promise<void> | null = null;
+let syncedProfileUid: string | null = null;
+
+/** True when a verified Firebase user and Firestore database are ready for syncing. */
+export function canSyncToFirestore(): boolean {
+  return Boolean(db && auth?.currentUser?.emailVerified && ID_PATTERN.test(auth.currentUser.uid));
+}
+
+async function ensureUserProfile(user: FirebaseUser, portal: AuthPortal = 'management'): Promise<void> {
+  if (syncedProfileUid === user.uid) return;
+  if (profileSyncInFlight) {
+    await profileSyncInFlight;
+    return;
+  }
+  await syncFirebaseUserProfile(user, portal);
+}
+
 /**
  * Sync the signed-in user's non-PII profile (/users/{uid}) and isolated PII (/users/{uid}/private/info).
  * Strictly enforces firebase-blueprint.json boundaries before writing.
@@ -230,6 +263,9 @@ export async function syncFirebaseUserProfile(user: FirebaseUser, portal: AuthPo
   if (!db || !user.emailVerified) return;
   const uid = user.uid;
   if (!ID_PATTERN.test(uid) || uid.length > MAX_UID_LEN) return;
+
+  const task = (async () => {
+    if (!db) return;
 
   const displayName = clamp(user.displayName || user.email?.split('@')[0] || 'Niket Member', MAX_DISPLAY_NAME_LEN) || 'Niket Member';
   const rawPhoto = user.photoURL?.trim() ?? '';
@@ -275,6 +311,7 @@ export async function syncFirebaseUserProfile(user: FirebaseUser, portal: AuthPo
       batch.set(profileRef, profileDoc);
       batch.set(privateRef, privateDoc);
       await batch.commit();
+      syncedProfileUid = uid;
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, profilePath);
     }
@@ -313,6 +350,325 @@ export async function syncFirebaseUserProfile(user: FirebaseUser, portal: AuthPo
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, privatePath);
   }
+    syncedProfileUid = uid;
+  })();
+
+  profileSyncInFlight = task;
+  try {
+    await task;
+  } finally {
+    if (profileSyncInFlight === task) profileSyncInFlight = null;
+  }
+}
+
+export type FirestoreComplaintStatus = 'unassigned' | 'assigned' | 'in_progress' | 'resolved';
+export interface FirestoreComplaintInput {
+  id: string;
+  ticketNo: number;
+  issue: string;
+  location: string;
+  block?: string;
+  status: FirestoreComplaintStatus;
+}
+
+export interface FirestoreComplaintRecord extends FirestoreComplaintInput {
+  uid: string;
+  createdAt?: string;
+}
+
+export interface FirestoreNoticeInput {
+  id: string;
+  title: string;
+  body?: string;
+  audience: string;
+}
+
+export interface FirestoreNoticeRecord extends FirestoreNoticeInput {
+  uid: string;
+  createdAt?: string;
+}
+
+export type FirestoreAppStatus =
+  | 'draft'
+  | 'submitted'
+  | 'under_review'
+  | 'more_info'
+  | 'approved'
+  | 'provisioning'
+  | 'active'
+  | 'rejected'
+  | 'withdrawn';
+
+export interface FirestoreApplicationInput {
+  id: string;
+  apartmentName?: string;
+  city?: string;
+  status: FirestoreAppStatus;
+  step: number;
+  ref?: string;
+}
+
+export interface FirestoreApplicationRecord extends FirestoreApplicationInput {
+  uid: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+const VALID_COMPLAINT_STATUSES = new Set<FirestoreComplaintStatus>(['unassigned', 'assigned', 'in_progress', 'resolved']);
+const VALID_APP_STATUSES = new Set<FirestoreAppStatus>([
+  'draft',
+  'submitted',
+  'under_review',
+  'more_info',
+  'approved',
+  'provisioning',
+  'active',
+  'rejected',
+  'withdrawn',
+]);
+
+function toIsoDate(value: unknown): string | undefined {
+  if (!value) return undefined;
+  if (typeof value === 'object' && 'toDate' in value && typeof (value as { toDate: unknown }).toDate === 'function') {
+    try {
+      return (value as { toDate: () => Date }).toDate().toISOString();
+    } catch {
+      return undefined;
+    }
+  }
+  if (typeof value === 'string') return value;
+  return undefined;
+}
+
+/** Create or update a user-owned complaint record under /users/{uid}/complaints/{id}. */
+export async function syncComplaintToFirestore(input: FirestoreComplaintInput): Promise<void> {
+  if (!db || !auth?.currentUser?.emailVerified) return;
+  const user = auth.currentUser;
+  const uid = user.uid;
+  if (!ID_PATTERN.test(uid) || !ID_PATTERN.test(input.id)) return;
+
+  const issue = clamp(input.issue, MAX_ISSUE_LEN) || 'Issue';
+  const location = clamp(input.location, MAX_LOCATION_LEN) || 'Common area';
+  const block = input.block ? clamp(input.block, MAX_BLOCK_LEN) : undefined;
+  const status: FirestoreComplaintStatus = VALID_COMPLAINT_STATUSES.has(input.status) ? input.status : 'unassigned';
+  const ticketNo = Math.max(1, Math.floor(Number(input.ticketNo) || 1));
+  const path = `users/${uid}/complaints/${input.id}`;
+  const ref = doc(db, 'users', uid, 'complaints', input.id);
+
+  await ensureUserProfile(user);
+
+  let snap;
+  try {
+    snap = await getDoc(ref);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+
+  if (!snap.exists()) {
+    const payload: Record<string, unknown> = {
+      uid,
+      id: input.id,
+      ticketNo,
+      issue,
+      location,
+      status,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    if (block) payload.block = block;
+    try {
+      await setDoc(ref, payload);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, path);
+    }
+    return;
+  }
+
+  const prev = snap.data();
+  if (prev.status === 'resolved') return; // firestore.rules forbids modifying resolved complaints
+  const patch: Record<string, unknown> = {};
+  if (prev.issue !== issue) patch.issue = issue;
+  if (prev.location !== location) patch.location = location;
+  if (block && prev.block !== block) patch.block = block;
+  if (prev.status !== status) patch.status = status;
+  if (Object.keys(patch).length === 0) return;
+
+  patch.updatedAt = serverTimestamp();
+  try {
+    await updateDoc(ref, patch);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+/** Create an immutable user-owned notice under /users/{uid}/notices/{id}. */
+export async function syncNoticeToFirestore(input: FirestoreNoticeInput): Promise<void> {
+  if (!db || !auth?.currentUser?.emailVerified) return;
+  const user = auth.currentUser;
+  const uid = user.uid;
+  if (!ID_PATTERN.test(uid) || !ID_PATTERN.test(input.id)) return;
+
+  const title = clamp(input.title, MAX_NOTICE_TITLE_LEN) || 'Notice';
+  const body = input.body ? clamp(input.body, MAX_NOTICE_BODY_LEN) : undefined;
+  const audience = clamp(input.audience, MAX_NOTICE_AUDIENCE_LEN) || 'all';
+  const path = `users/${uid}/notices/${input.id}`;
+  const ref = doc(db, 'users', uid, 'notices', input.id);
+
+  await ensureUserProfile(user);
+
+  const payload: Record<string, unknown> = {
+    uid,
+    id: input.id,
+    title,
+    audience,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  if (body) payload.body = body;
+
+  try {
+    await setDoc(ref, payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+/** Create or update a user-owned apartment registration application under /users/{uid}/applications/{id}. */
+export async function syncApplicationToFirestore(input: FirestoreApplicationInput): Promise<void> {
+  if (!db || !auth?.currentUser?.emailVerified) return;
+  const user = auth.currentUser;
+  const uid = user.uid;
+  if (!ID_PATTERN.test(uid) || !ID_PATTERN.test(input.id)) return;
+
+  const apartmentName = input.apartmentName ? clamp(input.apartmentName, MAX_APARTMENT_NAME_LEN) : undefined;
+  const city = input.city ? clamp(input.city, MAX_CITY_LEN) : undefined;
+  const appRef = input.ref ? clamp(input.ref, MAX_APP_REF_LEN) : undefined;
+  const status: FirestoreAppStatus = VALID_APP_STATUSES.has(input.status) ? input.status : 'draft';
+  const step = Math.min(6, Math.max(1, Math.floor(Number(input.step) || 1)));
+  const path = `users/${uid}/applications/${input.id}`;
+  const docRef = doc(db, 'users', uid, 'applications', input.id);
+
+  await ensureUserProfile(user);
+
+  let snap;
+  try {
+    snap = await getDoc(docRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+
+  if (!snap.exists()) {
+    const payload: Record<string, unknown> = {
+      uid,
+      id: input.id,
+      status,
+      step,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    if (apartmentName) payload.apartmentName = apartmentName;
+    if (city) payload.city = city;
+    if (appRef) payload.ref = appRef;
+    try {
+      await setDoc(docRef, payload);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, path);
+    }
+    return;
+  }
+
+  const prev = snap.data();
+  if (prev.status === 'active' || prev.status === 'rejected' || prev.status === 'withdrawn') return;
+  const patch: Record<string, unknown> = {};
+  if (apartmentName && prev.apartmentName !== apartmentName) patch.apartmentName = apartmentName;
+  if (city && prev.city !== city) patch.city = city;
+  if (prev.status !== status) patch.status = status;
+  if (prev.step !== step) patch.step = step;
+  if (appRef && prev.ref !== appRef) patch.ref = appRef;
+  if (Object.keys(patch).length === 0) return;
+
+  patch.updatedAt = serverTimestamp();
+  try {
+    await updateDoc(docRef, patch);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+/** Load the signed-in user's saved complaints, notices, and applications from Firestore with bounded queries. */
+export async function loadUserRecordsFromFirestore(): Promise<{
+  complaints: FirestoreComplaintRecord[];
+  notices: FirestoreNoticeRecord[];
+  applications: FirestoreApplicationRecord[];
+}> {
+  if (!db || !auth?.currentUser?.emailVerified) {
+    return { complaints: [], notices: [], applications: [] };
+  }
+  const uid = auth.currentUser.uid;
+  if (!ID_PATTERN.test(uid)) {
+    return { complaints: [], notices: [], applications: [] };
+  }
+
+  const readSub = async (name: string) => {
+    const path = `users/${uid}/${name}`;
+    try {
+      const q = query(collection(db, 'users', uid, name), where('uid', '==', uid), limit(QUERY_LIMIT));
+      const snap = await getDocs(q);
+      return snap.docs.map((d) => d.data());
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  };
+
+  const [rawComplaints, rawNotices, rawApps] = await Promise.all([
+    readSub('complaints'),
+    readSub('notices'),
+    readSub('applications'),
+  ]);
+
+  const complaints: FirestoreComplaintRecord[] = rawComplaints
+    .filter((d) => typeof d.id === 'string' && typeof d.issue === 'string' && typeof d.location === 'string')
+    .map((d) => ({
+      uid,
+      id: String(d.id),
+      ticketNo: Math.max(1, Number(d.ticketNo) || 1),
+      issue: String(d.issue),
+      location: String(d.location),
+      block: typeof d.block === 'string' ? d.block : undefined,
+      status: VALID_COMPLAINT_STATUSES.has(d.status as FirestoreComplaintStatus)
+        ? (d.status as FirestoreComplaintStatus)
+        : 'unassigned',
+      createdAt: toIsoDate(d.createdAt),
+    }));
+
+  const notices: FirestoreNoticeRecord[] = rawNotices
+    .filter((d) => typeof d.id === 'string' && typeof d.title === 'string')
+    .map((d) => ({
+      uid,
+      id: String(d.id),
+      title: String(d.title),
+      body: typeof d.body === 'string' ? d.body : undefined,
+      audience: typeof d.audience === 'string' ? d.audience : 'all',
+      createdAt: toIsoDate(d.createdAt),
+    }));
+
+  const applications: FirestoreApplicationRecord[] = rawApps
+    .filter((d) => typeof d.id === 'string')
+    .map((d) => ({
+      uid,
+      id: String(d.id),
+      apartmentName: typeof d.apartmentName === 'string' ? d.apartmentName : undefined,
+      city: typeof d.city === 'string' ? d.city : undefined,
+      status: VALID_APP_STATUSES.has(d.status as FirestoreAppStatus)
+        ? (d.status as FirestoreAppStatus)
+        : 'draft',
+      step: Math.min(6, Math.max(1, Number(d.step) || 1)),
+      ref: typeof d.ref === 'string' ? d.ref : undefined,
+      createdAt: toIsoDate(d.createdAt),
+      updatedAt: toIsoDate(d.updatedAt),
+    }));
+
+  return { complaints, notices, applications };
 }
 
 /** Sign in with Google using signInWithPopup (required for iframe preview compatibility). */
