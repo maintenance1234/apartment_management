@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { DEMO_CODE, DEMO_PEOPLE, resetDemo } from '../lib/demo';
 import { maskPhone } from '../lib/validate';
 
@@ -7,6 +7,8 @@ import { maskPhone } from '../lib/validate';
 export function DemoBar() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const home = document.documentElement.dataset.start || '/management/login';
   const resident = pathname.startsWith('/resident') && !pathname.startsWith('/resident/login');
   return (
     <div className={'demo' + (resident ? ' up' : '')}>
@@ -21,7 +23,7 @@ export function DemoBar() {
             <Link to="/register" onClick={() => setOpen(false)}>Register an apartment</Link>
             <Link to="/platform" onClick={() => setOpen(false)}>Niket review</Link>
           </div>
-          <button type="button" className="demo-reset" onClick={() => { resetDemo(); setOpen(false); window.location.hash = '#/management/login'; }}>Reset sample data and sign out</button>
+          <button type="button" className="demo-reset" onClick={() => { resetDemo(); setOpen(false); navigate(home, { replace: true }); }}>Reset sample data and sign out</button>
         </div>
       )}
       <button type="button" className="demo-pill" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close' : 'Preview: sample data'}</button>

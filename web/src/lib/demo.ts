@@ -32,7 +32,13 @@ interface Store {
 }
 
 const KEY = 'niket-demo-v3';
-const uid = () => crypto.randomUUID();
+// randomUUID needs a secure context, which some previews (a file opened in a sandboxed frame) lack
+const uid = (): string => {
+  if (typeof crypto.randomUUID === 'function') { try { return crypto.randomUUID(); } catch { /* fall back below */ } }
+  const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+};
 const iso = (daysFromNow = 0, h = 0) => new Date(Date.now() + daysFromNow * 864e5 + h * 36e5).toISOString();
 const ymd = (d: number) => iso(d).slice(0, 10);
 const month = (offset = 0) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + offset); return d.toISOString().slice(0, 10); };

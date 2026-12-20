@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
-import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { HashRouter, MemoryRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { isConfigured } from './lib/supabase';
 import { isDemo } from './lib/mode';
 import { currentUser, onAuthChange, signOut as authSignOut, type AuthUser } from './lib/auth';
@@ -144,10 +144,19 @@ function ManagementGate({ auth, session, hasResident, platform, pending, onb, no
   return noAccess;
 }
 
+/**
+ * The site routes on the address's #/path. Some places a preview can be opened in (a file shown inside
+ * another app's sandboxed frame) have an address that can't hold routes; there the routes live in memory.
+ */
+const hashRoutingWorks = (() => {
+  try { new URL('/x', window.location.origin !== 'null' ? window.location.origin : window.location.href); return true; } catch { return false; }
+})();
+const startPath = () => {
+  const h = window.location.hash.replace(/^#/, '');
+  return h.startsWith('/') ? h : document.documentElement.dataset.start || '/';
+};
+
 export default function App() {
-  return (
-    <HashRouter>
-      {isConfigured || isDemo ? <><Site />{isDemo && <DemoBar />}</> : <NotConnected />}
-    </HashRouter>
-  );
+  const body = isConfigured || isDemo ? <><Site />{isDemo && <DemoBar />}</> : <NotConnected />;
+  return hashRoutingWorks ? <HashRouter>{body}</HashRouter> : <MemoryRouter initialEntries={[startPath()]}>{body}</MemoryRouter>;
 }
