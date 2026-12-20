@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { DEMO_CODE, DEMO_PEOPLE, resetDemo } from '../lib/demo';
 import { maskPhone } from '../lib/validate';
+import { firebaseSettings } from '../lib/firebase';
 
 /** Preview helper: who to sign in as, where to go, and a way to start over. Only exists in demo builds. */
 export function DemoBar() {
@@ -15,7 +16,9 @@ export function DemoBar() {
       {open && (
         <div className="demo-panel" role="dialog" aria-label="About this preview">
           <strong>Preview with a sample apartment</strong>
-          <p>Sign in with any of these numbers. The one-time code is always <b>{DEMO_CODE}</b>. Any other number works too, as a brand-new user who can register an apartment.</p>
+          {firebaseSettings()
+            ? <p>Sign-in codes come from <b>Firebase</b> (project {firebaseSettings()!.projectId}). {firebaseSettings()!.sampleTestNumbers ? <>These numbers are Firebase test numbers, so use the code you gave them there.</> : <>Add these numbers as Firebase test numbers to sign in as them.</>} Any other verified number signs in as a new user who can register an apartment.</p>
+            : <p>Sign in with any of these numbers. The one-time code is always <b>{DEMO_CODE}</b>. Any other number works too, as a brand-new user who can register an apartment.</p>}
           <ul>{DEMO_PEOPLE.map((p) => <li key={p.phone}><span>{maskPhone(p.phone).replace('xxx xx', p.phone.slice(5, 8) + ' ' + p.phone.slice(8, 10))}</span><small>{p.name}, {p.what}</small></li>)}</ul>
           <div className="demo-links">
             <Link to="/management/login" onClick={() => setOpen(false)}>Management login</Link>

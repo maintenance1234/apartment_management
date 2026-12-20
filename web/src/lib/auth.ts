@@ -1,9 +1,11 @@
 // One-time-code sign-in for every part of Niket. Signing in only proves who someone is; which portal they may open
 // is decided afterwards by the server (my_access and row-level security), never by the login page.
-// In demo mode the same calls run against the in-browser sample apartment.
+// In demo mode the same calls run against the in-browser sample apartment; if the preview has Firebase settings,
+// the code itself is texted and checked by Firebase, and the verified number is signed in to the sample apartment.
 import { supabase } from './supabase';
 import { isDemo } from './mode';
 import { demoAuth } from './demo';
+import { firebaseSend, firebaseSignOut, firebaseVerify, usingFirebase } from './firebase';
 
 export type Channel = 'sms' | 'email';
 /** "sms" once an SMS provider is connected in Supabase (Authentication → Providers → Phone); "email" until then. The preview uses phone numbers. */
@@ -19,7 +21,7 @@ function client() {
 
 /** Send a one-time code. `contact` is +91XXXXXXXXXX for SMS or a lower-case email address. */
 export async function sendCode(contact: string) {
-  if (isDemo) return demoAuth.sendCode(contact);
+  if (isDemo) return usingFirebase() ? firebaseSend(contact) : demoAuth.sendCode(contact);
   const auth = client().auth;
   const { error } = channel === 'sms'
     ? await auth.signInWithOtp({ phone: contact, options: { shouldCreateUser: true, channel: 'sms' } })
@@ -28,7 +30,11 @@ export async function sendCode(contact: string) {
 }
 
 export async function verifyCode(contact: string, token: string) {
-  if (isDemo) return demoAuth.verifyCode(contact, token);
+  if (isDemo) {
+    if (!usingFirebase()) return demoAuth.verifyCode(contact, token);
+    demoAuth.signInVerified(await firebaseVerify(contact, token));
+    return;
+  }
   const auth = client().auth;
   const { error } = channel === 'sms'
     ? await auth.verifyOtp({ phone: contact, token, type: 'sms' })
@@ -54,5 +60,5 @@ export function onAuthChange(cb: (u: AuthUser | null) => void): () => void {
 }
 
 export function signOut() {
-  if (isDemo) demoAuth.signOut(); else client().auth.signOut();
+  if (isDemo) { demoAuth.signOut(); void firebaseSignOut(); } else client().auth.signOut();
 }

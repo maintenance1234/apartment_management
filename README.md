@@ -78,3 +78,10 @@ npm run typecheck && npm test && npm run build
 ```
 
 See `SECURITY.md` for how access is enforced.
+
+## Preview with a sample apartment
+
+`npm run dev` in `web/` without Supabase settings, or a build with `VITE_DEMO=1`, runs Niket on an in-browser
+sample apartment (Sunrise Residency). Sign in with a sample number and the code `123456`, or connect Firebase
+so codes are sent and checked for real: see [docs/PREVIEW-FIREBASE.md](docs/PREVIEW-FIREBASE.md).
+The preview never runs when Supabase is configured, and the live site never shows sample data.

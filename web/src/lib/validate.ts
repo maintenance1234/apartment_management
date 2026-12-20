@@ -45,6 +45,8 @@ export const toCsv = (rows: unknown[][]) => rows.map((r) => r.map(csvCell).join(
 
 /** Turn database errors into something a person can act on, without leaking internals. */
 export function friendly(e: unknown): string {
+  const own = (e as { userMessage?: string })?.userMessage;
+  if (own) return own; // already written for the person reading it
   const m = (e as { message?: string })?.message || String(e);
   if (/row-level security|permission denied/i.test(m)) return "You don't have permission to do that.";
   if (/check constraint|violates/i.test(m)) return 'Some of those details are not valid. Check the lengths and try again.';

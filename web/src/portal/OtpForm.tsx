@@ -3,6 +3,7 @@ import { channel, sendCode, verifyCode, CODE_LENGTH } from '../lib/auth';
 import { clean, friendly, isEmail, maskPhone, normalizePhone } from '../lib/validate';
 import { isDemo } from '../lib/mode';
 import { DEMO_CODE, DEMO_PEOPLE } from '../lib/demo';
+import { firebaseSettings } from '../lib/firebase';
 
 const RESEND_SECONDS = 30;
 
@@ -22,6 +23,14 @@ export function OtpForm({ submitLabel = 'Continue', hint, people = DEMO_PEOPLE.m
   const [contactErr, setContactErr] = useState('');
   const [codeErr, setCodeErr] = useState('');
   const codeRef = useRef<HTMLInputElement>(null);
+  const fb = isDemo ? firebaseSettings() : null;
+  // with Firebase, the sample numbers only make sense once they're added as Firebase test numbers
+  const showSamples = isDemo && (!fb || fb.sampleTestNumbers === true);
+  const sampleSent = DEMO_PEOPLE.some((p) => p.phone === sentTo);
+  const codeNote = !isDemo || !sentTo ? hint
+    : !fb ? `Preview: the code is ${DEMO_CODE}.`
+    : sampleSent ? 'Test number: enter the code you gave it in Firebase (123456 in the setup guide).'
+    : 'Firebase texted a 6-digit code to this number.';
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -80,7 +89,7 @@ export function OtpForm({ submitLabel = 'Continue', hint, people = DEMO_PEOPLE.m
           <button type="button" className="p-send" onClick={() => send()} disabled={busy || wait > 0}>{sendLabel}</button>
         </div>
         <p id={id + 'cm'} role="status" className={'p-msg' + (contactErr ? ' bad' : sentTo ? ' good' : '')}>{contactMsg}</p>
-        {isDemo && !sentTo && (
+        {showSamples && !sentTo && (
           <div className="p-demo" aria-label="Sample accounts for this preview">
             <span>Try</span>
             {DEMO_PEOPLE.filter((p) => people.includes(p.phone)).map((p) => (
@@ -101,7 +110,7 @@ export function OtpForm({ submitLabel = 'Continue', hint, people = DEMO_PEOPLE.m
             onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH)); setCodeErr(''); }}
             aria-invalid={!!codeErr} aria-describedby={id + 'om'} />
         </div>
-        <p id={id + 'om'} role="status" className={'p-msg' + (codeErr ? ' bad' : '')}>{codeErr || (isDemo && sentTo ? `Preview: the code is ${DEMO_CODE}.` : hint)}</p>
+        <p id={id + 'om'} role="status" className={'p-msg' + (codeErr ? ' bad' : '')}>{codeErr || codeNote}</p>
       </div>
 
       <button type="submit" className="p-primary" disabled={busy}>{busy && sentTo ? 'Checking…' : submitLabel}</button>

@@ -83,8 +83,12 @@ export const demoAuth = {
   verifyCode: async (contact: string, code: string) => {
     await new Promise((r) => setTimeout(r, 450));
     if (code !== DEMO_CODE) throw new Error(`That code is wrong or has expired. In this preview the code is always ${DEMO_CODE}.`);
-    let u = S.users.find((x) => x.phone === contact);
-    if (!u) { u = { id: uid(), phone: contact, email: null, name: null }; S.users.push(u); }
+    demoAuth.signInVerified(contact);
+  },
+  /** Sign in a number that something else (Firebase) has already verified. A new number becomes a new user. */
+  signInVerified: (phone: string) => {
+    let u = S.users.find((x) => x.phone === phone);
+    if (!u) { u = { id: uid(), phone, email: null, name: null }; S.users.push(u); }
     S.session = u.id; save(); listeners.forEach((f) => f());
   },
   signOut: () => { S.session = null; save(); listeners.forEach((f) => f()); },
