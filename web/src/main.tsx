@@ -5,6 +5,7 @@ import { isDemo } from './lib/mode';
 import { routeFormsInSandbox } from './lib/sandboxForms';
 import { embedded } from './lib/nav';
 import { loadFirebaseSettings } from './lib/firebase';
+import { FirebaseErrorBoundary } from './portal/FirebaseErrorBoundary';
 // Fonts are bundled with the site: no third-party font requests, and they work offline and in previews.
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
@@ -29,7 +30,11 @@ if (isDemo) routeFormsInSandbox();
   if (rest !== '/' && !/\.[a-z0-9]+$/i.test(rest)) window.history.replaceState(null, '', base + '#' + rest + window.location.search);
 })();
 
-// The preview checks for Firebase settings before it starts, so sign-in knows how codes are sent.
-(isDemo ? loadFirebaseSettings() : Promise.resolve()).finally(() => {
-  createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
-});
+if (isDemo) void loadFirebaseSettings();
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <FirebaseErrorBoundary>
+      <App />
+    </FirebaseErrorBoundary>
+  </StrictMode>
+);

@@ -5,7 +5,15 @@
 import { supabase } from './supabase';
 import { isDemo } from './mode';
 import { demoAuth } from './demo';
-import { firebaseSend, firebaseSignOut, firebaseVerify, usingFirebase } from './firebase';
+import {
+  firebaseSend,
+  firebaseSignInWithGoogle,
+  firebaseSignOut,
+  firebaseVerify,
+  onFirebaseAuthChange,
+  usingFirebase,
+  type AuthPortal,
+} from './firebase';
 
 export type Channel = 'sms' | 'email';
 /** "sms" once an SMS provider is connected in Supabase (Authentication → Providers → Phone); "email" until then. The preview uses phone numbers. */
@@ -17,6 +25,26 @@ export interface AuthUser { id: string; email: string | null; phone: string | nu
 function client() {
   if (!supabase) throw new Error('Niket is not connected to its database yet, so sign-in is switched off.');
   return supabase;
+}
+
+let googleSignInInFlight = false;
+
+/** Sign in with Google via Firebase Authentication popup. */
+export async function signInWithGoogle(portal: AuthPortal) {
+  googleSignInInFlight = true;
+  try {
+    const user = await firebaseSignInWithGoogle(portal);
+    if (isDemo) {
+      demoAuth.signInGoogle(user, portal === 'management' || portal === 'resident' ? portal : undefined);
+    }
+  } finally {
+    googleSignInInFlight = false;
+  }
+}
+
+/** Preview-only helper to enter Sunrise Residency as admin or resident after signing in with Google. */
+export function grantPreviewAccess(portal: 'management' | 'resident') {
+  if (isDemo) demoAuth.grantPreviewRole(portal);
 }
 
 /** Send a one-time code. `contact` is +91XXXXXXXXXX for SMS or a lower-case email address. */
@@ -54,7 +82,20 @@ export async function currentUser(): Promise<AuthUser | null> {
 
 /** Call back whenever someone signs in or out. Returns an unsubscribe function. */
 export function onAuthChange(cb: (u: AuthUser | null) => void): () => void {
-  if (isDemo) return demoAuth.onChange(() => cb(toUser(demoAuth.user())));
+  if (isDemo) {
+    const offDemo = demoAuth.onChange(() => cb(toUser(demoAuth.user())));
+    const offFb = onFirebaseAuthChange((fbUser) => {
+      if (fbUser && !googleSignInInFlight && !demoAuth.user()) {
+        demoAuth.signInGoogle({
+          uid: fbUser.uid,
+          email: fbUser.email ?? null,
+          name: fbUser.displayName ?? null,
+          phone: fbUser.phoneNumber ?? null,
+        });
+      }
+    });
+    return () => { offDemo(); offFb(); };
+  }
   const { data } = client().auth.onAuthStateChange((_e, s) => cb(toUser(s?.user)));
   return () => data.subscription.unsubscribe();
 }

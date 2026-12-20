@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { OtpForm } from './OtpForm';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { Wordmark, Help, codeHint, supportEmail, contactWord } from './Brand';
 
 const Tick = () => (
@@ -43,8 +44,9 @@ export function ManagementLogin() {
         <div className="m-form">
           <div>
             <h2>Sign in</h2>
-            <p className="p-sub">Use the {contactWord} your administrator invited.</p>
+            <p className="p-sub">Continue with Google or use the {contactWord} your administrator invited.</p>
           </div>
+          <GoogleSignInButton portal="management" />
           <OtpForm hint={codeHint} samples="management" />
           <div className="m-links">
             <Help summary="Can't sign in? Recover your account">

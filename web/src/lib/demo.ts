@@ -119,17 +119,84 @@ const invStatus = (i: Inv): T.Invitation['status'] => {
 export const demoAuth = {
   user: () => me(),
   onChange: (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; },
-  sendCode: async (contact: string) => { await new Promise((r) => setTimeout(r, 450)); if (!/^\+91[6-9]\d{9}$/.test(contact)) throw new Error('Enter a valid 10-digit Indian mobile number.'); },
+  sendCode: async (contact: string) => {
+    await new Promise((r) => setTimeout(r, 80));
+    if (!/^\+91[6-9]\d{9}$/.test(contact) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+      throw new Error('Enter a valid 10-digit Indian mobile number or email address.');
+    }
+  },
   verifyCode: async (contact: string, code: string) => {
-    await new Promise((r) => setTimeout(r, 450));
+    await new Promise((r) => setTimeout(r, 80));
     if (code !== DEMO_CODE) throw new Error(`That code is wrong or has expired. In this preview the code is always ${DEMO_CODE}.`);
     demoAuth.signInVerified(contact);
   },
-  /** Sign in a number that something else (Firebase) has already verified. A new number becomes a new user. */
-  signInVerified: (phone: string) => {
-    let u = S.users.find((x) => x.phone === phone);
-    if (!u) { u = { id: uid(), phone, email: null, name: null }; S.users.push(u); }
+  /** Sign in a contact (phone or email) that has been verified. A new contact becomes a new user. */
+  signInVerified: (contact: string) => {
+    const isMail = contact.includes('@');
+    const cleanContact = isMail ? contact.toLowerCase().trim() : contact;
+    let u = S.users.find((x) => (isMail ? x.email?.toLowerCase() === cleanContact : x.phone === cleanContact));
+    if (!u) {
+      u = { id: uid(), phone: isMail ? null : cleanContact, email: isMail ? cleanContact : null, name: null };
+      S.users.push(u);
+    }
     S.session = u.id; save(); listeners.forEach((f) => f());
+  },
+  /** Sign in a user verified by Firebase Google Authentication. */
+  signInGoogle: (profile: { uid: string; email: string | null; name: string | null; phone: string | null }, previewPortal?: DemoSide) => {
+    const email = profile.email?.toLowerCase().trim() || null;
+    let u = S.users.find((x) => x.id === profile.uid || (email && x.email?.toLowerCase() === email));
+    if (!u) {
+      u = { id: profile.uid, phone: profile.phone, email, name: profile.name };
+      S.users.push(u);
+    } else {
+      if (!u.email && email) u.email = email;
+      if (!u.name && profile.name) u.name = profile.name;
+      if (!u.phone && profile.phone) u.phone = profile.phone;
+    }
+    S.session = u.id;
+    if (previewPortal) {
+      const apt = S.apartments[0];
+      if (apt) {
+        const existing = S.memberships.find((m) => m.association_id === apt.id && m.user_id === u.id && m.portal === previewPortal);
+        if (existing) {
+          existing.status = 'active';
+        } else if (previewPortal === 'management') {
+          S.memberships.push({
+            id: uid(), association_id: apt.id, user_id: u.id, role: 'primary_admin', portal: 'management',
+            occupancy: null, status: 'active', flat_id: null, correction_note: null, created_at: iso(),
+          });
+        } else {
+          const flat = S.flats.find((f) => f.association_id === apt.id && f.block === 'A' && f.number === '302') ?? S.flats[0];
+          S.memberships.push({
+            id: uid(), association_id: apt.id, user_id: u.id, role: 'owner', portal: 'resident',
+            occupancy: 'owner', status: 'active', flat_id: flat?.id ?? null, correction_note: null, created_at: iso(),
+          });
+        }
+      }
+    }
+    save(); listeners.forEach((f) => f());
+  },
+  /** Preview-only helper so a Google-authenticated user can explore the sample apartment. */
+  grantPreviewRole: (portal: DemoSide) => {
+    const u = me();
+    const apt = S.apartments[0];
+    if (!u || !apt) return;
+    const existing = S.memberships.find((m) => m.association_id === apt.id && m.user_id === u.id && m.portal === portal);
+    if (existing) {
+      existing.status = 'active';
+    } else if (portal === 'management') {
+      S.memberships.push({
+        id: uid(), association_id: apt.id, user_id: u.id, role: 'primary_admin', portal: 'management',
+        occupancy: null, status: 'active', flat_id: null, correction_note: null, created_at: iso(),
+      });
+    } else {
+      const flat = S.flats.find((f) => f.association_id === apt.id && f.block === 'A' && f.number === '302') ?? S.flats[0];
+      S.memberships.push({
+        id: uid(), association_id: apt.id, user_id: u.id, role: 'owner', portal: 'resident',
+        occupancy: 'owner', status: 'active', flat_id: flat?.id ?? null, correction_note: null, created_at: iso(),
+      });
+    }
+    save(); listeners.forEach((f) => f());
   },
   signOut: () => {
     const was = S.session; S.session = null; save();

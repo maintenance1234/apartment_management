@@ -63,6 +63,7 @@ function Management({ session }: { session: Session }) {
 
 function Site() {
   const [auth, setAuth] = useState<AuthUser | null | undefined>(undefined);
+  const [authTick, setAuthTick] = useState(0);
   const [members, setMembers] = useState<MyMembership[] | null>(null);
   const [access, setAccess] = useState<Access[] | null>(null);
   const [platform, setPlatform] = useState(false);
@@ -71,7 +72,10 @@ function Site() {
 
   useEffect(() => {
     currentUser().then(setAuth);
-    return onAuthChange(setAuth);
+    return onAuthChange((u) => {
+      setAuth(u);
+      setAuthTick((t) => t + 1);
+    });
   }, []);
 
   // The server decides which portals this person may open. The routes below only follow that answer;
@@ -83,7 +87,7 @@ function Site() {
       setAccess(a); setMembers(m); setPlatform(p); setName(n);
     } catch (e) { setError(friendly(e)); }
   }, []);
-  useEffect(() => { if (auth) { setAccess(null); refresh(); } else { setAccess(null); setMembers(null); setPlatform(false); setName(null); } }, [auth?.id, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (auth) { setAccess(null); refresh(); } else { setAccess(null); setMembers(null); setPlatform(false); setName(null); } }, [auth?.id, authTick, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const signOut = useCallback(() => { authSignOut(); }, []);
   const email = auth?.phone || auth?.email || '';
@@ -112,18 +116,18 @@ function Site() {
       <Route path="/terms" element={<PolicyPage kind="terms" />} />
       <Route path="/platform" element={!auth ? <Navigate to="/management/login" replace /> : platform ? <PlatformList signOut={signOut} /> : <NotPlatform signOut={signOut} />} />
       <Route path="/platform/:id" element={!auth ? <Navigate to="/management/login" replace /> : platform ? <PlatformDetail signOut={signOut} /> : <NotPlatform signOut={signOut} />} />
-      <Route path="/management/login" element={!auth ? <ManagementLogin /> : mgmt ? <Navigate to="/" replace /> : platform ? <Navigate to="/platform" replace /> : <NoAccess portal="management" access={list} email={email} signOut={signOut} />} />
-      <Route path="/resident/login" element={!auth ? <ResidentLogin /> : home ? <Navigate to="/resident" replace /> : <NoAccess portal="resident" access={list} email={email} signOut={signOut} />} />
+      <Route path="/management/login" element={!auth ? <ManagementLogin /> : mgmt ? <Navigate to="/" replace /> : platform ? <Navigate to="/platform" replace /> : <NoAccess portal="management" access={list} email={email} signOut={signOut} onPreviewEnter={refresh} />} />
+      <Route path="/resident/login" element={!auth ? <ResidentLogin /> : home ? <Navigate to="/resident" replace /> : <NoAccess portal="resident" access={list} email={email} signOut={signOut} onPreviewEnter={refresh} />} />
       <Route path="/resident/request" element={!auth ? <ResidentLogin note="Sign in first. Then tell us your apartment and flat, and your management will approve it." /> : onb} />
       <Route path="/join/:code" element={!auth ? <ResidentLogin note="Sign in first to request access to your apartment." /> : onb} />
       <Route path="/invite/:token" element={<AcceptInvite signedIn={!!auth} email={email} onAccepted={refresh} signOut={signOut} />} />
       <Route path="/resident/*" element={!auth ? <Navigate to="/resident/login" replace /> : home && residentApi
         ? <ResidentApp api={residentApi} home={home} name={name} contact={email} hasManagement={!!mgmt} signOut={signOut} saveName={saveName} />
         : members?.some((m) => m.portal === 'resident' && m.status === 'pending') ? onb
-        : <NoAccess portal="resident" access={list} email={email} signOut={signOut} />} />
+        : <NoAccess portal="resident" access={list} email={email} signOut={signOut} onPreviewEnter={refresh} />} />
       {/* Everything else is the management portal. */}
       <Route path="/*" element={<ManagementGate auth={!!auth} session={session} hasResident={!!home} platform={platform} pending={!!members?.some((m) => m.status === 'pending')} onb={onb}
-        noAccess={<NoAccess portal="management" access={list} email={email} signOut={signOut} />} />} />
+        noAccess={<NoAccess portal="management" access={list} email={email} signOut={signOut} onPreviewEnter={refresh} />} />} />
     </Animated>
   );
 }

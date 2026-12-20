@@ -2,10 +2,20 @@
   "name": "niket-backend-tests",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "web"
+  ],
   "scripts": {
+    "dev": "npm run dev --workspace=niket-web",
+    "build": "npm run build --workspace=niket-web",
+    "start": "npm run preview --workspace=niket-web",
+    "preview": "npm run preview --workspace=niket-web",
+    "lint": "npm run typecheck --workspace=niket-web",
     "test:db": "node --test supabase/tests/*.test.mjs"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.3.0"
+    "@electric-sql/pglite": "^0.3.0",
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
   }
 }

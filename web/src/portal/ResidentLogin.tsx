@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from '../lib/nav';
 import { OtpForm } from './OtpForm';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { Wordmark, Skyline, Help, codeHint, contactWord } from './Brand';
 
 /** #/resident/login: owners, tenants and family members. Mobile first. */
@@ -18,8 +19,9 @@ export function ResidentLogin({ note }: { note?: string }) {
       <main className="r-card">
         <div>
           <h2>Sign in</h2>
-          <p className="p-sub">{note ?? `Use the ${contactWord} your apartment invited.`}</p>
+          <p className="p-sub">{note ?? `Continue with Google or use the ${contactWord} your apartment invited.`}</p>
         </div>
+        <GoogleSignInButton portal="resident" />
         <OtpForm hint={codeHint} samples="resident" />
         <div className="r-more">
           <Link className="r-ghost" to="/resident/request">Request apartment access</Link>

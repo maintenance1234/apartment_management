@@ -29,8 +29,10 @@ function csp(supabaseUrl: string): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'VITE_');
   return {
-    base: env.VITE_BASE_PATH || '/apartment_management/',
+    base: env.VITE_BASE_PATH || '/',
     plugins: [react(), ...(env.VITE_DEMO === '1' ? [] : [csp(env.VITE_SUPABASE_URL || '')])],
+    server: { host: '0.0.0.0', port: 3000, allowedHosts: true, fs: { allow: ['..'] } },
+    preview: { host: '0.0.0.0', port: 3000, allowedHosts: true },
     build: { sourcemap: false, target: 'es2022' },
     test: { environment: 'node' },
   };

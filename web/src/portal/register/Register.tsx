@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Link } from '../../lib/nav';
 import { createApplication, myApplications } from '../../lib/api';
+import { isDemo } from '../../lib/mode';
+import { grantPreviewAccess } from '../../lib/auth';
 import type { Application } from '../../lib/types';
 import { fmtDate, friendly } from '../../lib/validate';
 import { OtpForm } from '../OtpForm';
+import { GoogleSignInButton } from '../GoogleSignInButton';
 import { Wordmark, Skyline, codeHint, contactWord, supportEmail } from '../Brand';
 import { AppBadge } from '../ui';
 
@@ -38,8 +41,9 @@ export function RegisterLanding() {
         <section className="r-card" aria-labelledby="reg-start">
           <div>
             <h2 id="reg-start">Register your apartment</h2>
-            <p className="p-sub">First, verify your {contactWord}. You'll come back to your application with it any time.</p>
+            <p className="p-sub">Sign in with Google or verify your {contactWord}. You'll come back to your application with it any time.</p>
           </div>
+          <GoogleSignInButton portal="register" />
           <OtpForm hint={codeHint} submitLabel="Verify and continue" samples="none" />
         </section>
       </main>
@@ -98,7 +102,15 @@ export function MyApplications({ signOut }: { signOut: () => void }) {
               ))}
             </ul>
           )}
-          <div><button type="button" className="w-btn" onClick={start} disabled={busy}>{busy ? 'Starting…' : 'Start a new application'}</button></div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <button type="button" className="w-btn" onClick={start} disabled={busy}>{busy ? 'Starting…' : 'Start a new application'}</button>
+            {isDemo && (
+              <>
+                <button type="button" className="w-btn ghost" onClick={() => { grantPreviewAccess('management'); nav('/', { replace: true }); }}>Open management portal</button>
+                <button type="button" className="w-btn ghost" onClick={() => { grantPreviewAccess('resident'); nav('/resident', { replace: true }); }}>Open resident portal</button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

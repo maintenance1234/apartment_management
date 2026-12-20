@@ -5,6 +5,7 @@ import type { InvitationPreview } from '../lib/types';
 import { ROLE_LABEL } from '../lib/roles';
 import { friendly } from '../lib/validate';
 import { OtpForm } from './OtpForm';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { Wordmark, codeHint } from './Brand';
 
 const STATUS: Record<InvitationPreview['status'], string> = {
@@ -45,7 +46,8 @@ export function AcceptInvite({ signedIn, email, onAccepted, signOut }: { signedI
         <h1 id="ai-h">Accept your invitation</h1>
         {!signedIn && (
           <>
-            <p>Sign in with the mobile number or email address the invitation was sent to.</p>
+            <p>Sign in with the Google account, mobile number, or email address the invitation was sent to.</p>
+            <GoogleSignInButton portal="register" />
             <OtpForm hint={codeHint} samples="none" />
           </>
         )}
