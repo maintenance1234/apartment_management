@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
-import { HashRouter, MemoryRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { HashRouter, MemoryRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { isConfigured } from './lib/supabase';
 import { isDemo } from './lib/mode';
+import { embedded } from './lib/nav';
 import { currentUser, onAuthChange, signOut as authSignOut, type AuthUser } from './lib/auth';
 import { makeApi, myMemberships, myAccess, myName, updateMyName, amPlatformAdmin } from './lib/api';
 import type { Access, MyMembership } from './lib/types';
@@ -24,6 +25,7 @@ import { Overview } from './pages/Overview';
 import { Setup } from './pages/Setup';
 import { NotConnected } from './portal/NotConnected';
 import { DemoBar } from './portal/DemoBar';
+import { PreviewHome } from './portal/PreviewHome';
 import { Complaints } from './pages/Complaints';
 import { Maintenance } from './pages/Maintenance';
 import { Vendors } from './pages/Vendors';
@@ -105,6 +107,7 @@ function Site() {
     <Animated>
       <Route path="/register" element={!auth ? <RegisterLanding /> : <MyApplications signOut={signOut} />} />
       <Route path="/register/:id" element={!auth ? <RegisterLanding /> : <RegisterWizard authEmail={auth.email ?? ''} authPhone={auth.phone ?? ''} signOut={signOut} />} />
+      <Route path="/preview" element={<PreviewHome />} />
       <Route path="/privacy" element={<PolicyPage kind="privacy" />} />
       <Route path="/terms" element={<PolicyPage kind="terms" />} />
       <Route path="/platform" element={!auth ? <Navigate to="/management/login" replace /> : platform ? <PlatformList signOut={signOut} /> : <NotPlatform signOut={signOut} />} />
@@ -145,18 +148,38 @@ function ManagementGate({ auth, session, hasResident, platform, pending, onb, no
 }
 
 /**
- * The site routes on the address's #/path. Some places a preview can be opened in (a file shown inside
- * another app's sandboxed frame) have an address that can't hold routes; there the routes live in memory.
+ * In a normal browser tab the site routes on the address (#/path), so links can be shared and Back works.
+ * Inside another page (a preview viewer, a file preview) the address isn't ours to change and every
+ * address change would look like a link to somewhere else, so there the routes live in the page itself.
  */
-const hashRoutingWorks = (() => {
-  try { new URL('/x', window.location.origin !== 'null' ? window.location.origin : window.location.href); return true; } catch { return false; }
-})();
+const KEEP = 'niket-route';
 const startPath = () => {
+  try { const k = sessionStorage.getItem(KEEP); if (k && k.startsWith('/')) return k; } catch { /* no storage */ }
   const h = window.location.hash.replace(/^#/, '');
   return h.startsWith('/') ? h : document.documentElement.dataset.start || '/';
 };
+function RememberRoute() {
+  const { pathname, search } = useLocation();
+  useEffect(() => { try { sessionStorage.setItem(KEEP, pathname + search); } catch { /* no storage */ } }, [pathname, search]);
+  return null;
+}
+
+/** Keeps the browser's top bar the colour of the page, and a resident-only preview on the resident side. */
+function PageChrome() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const only = document.documentElement.dataset.only;
+  useEffect(() => {
+    const resident = pathname.startsWith('/resident') || pathname.startsWith('/register') || pathname.startsWith('/invite');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resident ? '#F7F2EC' : '#F6F5F0');
+    if (only === 'resident' && !pathname.startsWith('/resident')) navigate('/resident/login', { replace: true });
+  }, [pathname, only, navigate]);
+  return null;
+}
 
 export default function App() {
-  const body = isConfigured || isDemo ? <><Site />{isDemo && <DemoBar />}</> : <NotConnected />;
-  return hashRoutingWorks ? <HashRouter>{body}</HashRouter> : <MemoryRouter initialEntries={[startPath()]}>{body}</MemoryRouter>;
+  const body = isConfigured || isDemo ? <><PageChrome /><Site />{isDemo && <DemoBar />}</> : <NotConnected />;
+  return embedded
+    ? <MemoryRouter initialEntries={[startPath()]}><RememberRoute />{body}</MemoryRouter>
+    : <HashRouter>{body}</HashRouter>;
 }

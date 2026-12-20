@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Link } from '../../lib/nav';
 import {
   appDocuments, appDocumentLink, appHistory, getApplication, removeAppDocument, resubmitApplication, saveApplication,
   submitApplication, uploadAppDocument, withdrawApplication,

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { Link } from '../../lib/nav';
 import { createApplication, myApplications } from '../../lib/api';
 import type { Application } from '../../lib/types';
 import { fmtDate, friendly } from '../../lib/validate';

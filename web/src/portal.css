@@ -345,3 +345,72 @@ textarea.w-in{height:84px;padding:10px 12px;resize:vertical;line-height:1.5}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+
+/* ---------- fits the device: phone, tablet, desktop ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.ra{min-height:100vh;min-height:100dvh}
+.ms{min-height:100vh;min-height:100dvh}
+.ms-side{height:100vh;height:100dvh}
+.ra-in{padding-top:max(16px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.ra-home{display:contents}
+.ra-brand{display:none}
+a[role=link]:not([href]){cursor:pointer}
+/* a touch screen should never need a hover to know what is tappable */
+@media (hover:none){.ra-nav a,.ms-link,.ra-q,.w-btn,.p-primary,.p-secondary{-webkit-tap-highlight-color:transparent}}
+
+/* tablet: a centred column and a bottom bar that matches it */
+@media (min-width:640px){
+  .ra-in{max-width:720px;padding-top:max(28px,env(safe-area-inset-top));padding-bottom:32px}
+  .ra-nav{max-width:720px;margin:0 auto;border:1px solid var(--p-line);border-bottom:0;border-radius:18px 18px 0 0}
+  .ra-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .ra-home>.ra-head,.ra-home>.ra-quick{grid-column:1/-1}
+  .ra-home>.ra-pay{grid-column:1/-1}
+}
+
+/* desktop: the five tabs become a side menu */
+@media (min-width:960px){
+  .ra{padding-bottom:0;display:grid;grid-template-columns:264px minmax(0,1fr);align-items:start}
+  .ra-nav{grid-column:1;grid-row:1;position:sticky;top:0;left:auto;right:auto;bottom:auto;height:100vh;height:100dvh;max-width:none;margin:0;display:flex;flex-direction:column;gap:4px;
+    padding:28px 14px 20px;border:0;border-right:1px solid var(--p-line);border-radius:0;background:#FFFCF8;box-sizing:border-box;overflow-y:auto}
+  .ra-brand{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0 10px 22px;margin-bottom:10px;border-bottom:1px solid var(--p-rule)}
+  .ra-brand strong{font-size:15px;font-weight:600;margin-top:6px}
+  .ra-brand span:last-child{font-size:13px;color:var(--p-muted)}
+  .ra-nav a{flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:0 14px;font-size:14.5px;border-radius:12px}
+  .ra-nav a:hover{background:var(--p-soft)}
+  .ra-nav a.active{background:var(--p-tint)}
+  .ra-nav a::before{display:none}
+  .ra-in{grid-column:2;grid-row:1;max-width:none;width:100%;box-sizing:border-box;padding:40px clamp(32px,5vw,72px) 64px;margin:0}
+  .ra-in>*:not(.ra-home){max-width:720px}
+  .ra-home{max-width:1000px;gap:20px}
+  .ra-home>.ra-pay{grid-column:1}
+  .ra-home>.ra-quick{grid-column:2;grid-row:2;align-self:stretch;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+  .ra-home>.ra-quick .ra-q{min-height:96px;flex-direction:row;gap:12px;font-size:13px;text-align:left;justify-content:flex-start;padding:12px 16px}
+  .ra-home>.ra-quick .ra-q small{display:block}
+  .ra-home>section:last-child{grid-column:1/-1}
+  .demo.up{bottom:16px}
+}
+
+/* very small phones */
+@media (max-width:359px){.ra-quick{grid-template-columns:repeat(2,minmax(0,1fr))}.ra-amt{font-size:34px}}
+/* landscape phones: the bottom bar eats the screen, so make it slimmer */
+@media (max-height:480px) and (orientation:landscape) and (max-width:959px){.ra-nav a{min-height:40px;flex-direction:row;justify-content:center;gap:6px}.ra{padding-bottom:64px}}
+/* a flex item may shrink below its content's width, so nothing forces a sideways scroll on a small phone */
+.m-main,.m-aside,.r-card,.p-card,.w-card,.ms-main,.ms-page{min-width:0;max-width:100%}
+
+/* ---------- preview home ---------- */
+.pv{background:#F7F2EC}
+.pv-in{width:100%;max-width:760px;box-sizing:border-box;padding:48px 20px 88px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;animation:rise .3s cubic-bezier(.2,.8,.2,1) both}
+.pv-in h1{margin:10px 0 0;font:400 clamp(34px,6vw,48px)/1.05 'Instrument Serif',Georgia,serif;color:#2A211C}
+.pv-lead{margin:0 0 10px;max-width:46ch;font-size:16px;line-height:1.55;color:#5E5249}
+.pv-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;text-align:left}
+.pv-card{display:flex;flex-direction:column;gap:8px;padding:22px 22px 20px;border-radius:18px;text-decoration:none;color:inherit!important;border:1px solid transparent;transition:transform .15s ease,box-shadow .15s ease}
+.pv-card strong{font:400 26px/1.1 'Instrument Serif',Georgia,serif}
+.pv-card span{font-size:14.5px;line-height:1.5;font-weight:400}
+.pv-card small{margin-top:6px;font-size:13px;font-weight:600}
+.pv-card.res{background:#B5532F;color:#FBF3EC!important}
+.pv-card.res span{color:#F6DDCF}
+.pv-card.mgmt{background:#1E3A2C;color:#EDF3EE!important}
+.pv-card.mgmt span{color:#C9DACF}
+.pv-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(42,33,28,.18)}
+.pv-more{margin:8px 0 0;font-size:14px;color:#5E5249}
+.pv-more a{color:#2A211C}

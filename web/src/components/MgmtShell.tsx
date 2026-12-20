@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { NavLink, Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { NavLink, Link } from '../lib/nav';
 import { TABS, ICON, canOpen } from '../theme';
 import { useSession } from '../session';
 import { ROLE_LABEL } from '../lib/roles';

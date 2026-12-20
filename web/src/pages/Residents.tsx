@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '../lib/nav';
 import { useState } from 'react';
 import { TabLayout, Status, Alert, GREEN, AMBER, RED } from '../components/TabLayout';
 import { ROLE_LABEL } from '../lib/roles';

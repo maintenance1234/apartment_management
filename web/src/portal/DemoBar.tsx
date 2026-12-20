@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Link } from '../lib/nav';
 import { DEMO_CODE, DEMO_PEOPLE, resetDemo } from '../lib/demo';
 import { maskPhone } from '../lib/validate';
 import { firebaseSettings } from '../lib/firebase';
@@ -9,6 +10,7 @@ export function DemoBar() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const residentOnly = document.documentElement.dataset.only === 'resident';
   const home = document.documentElement.dataset.start || '/management/login';
   const resident = pathname.startsWith('/resident') && !pathname.startsWith('/resident/login');
   return (
@@ -21,10 +23,10 @@ export function DemoBar() {
             : <p>Sign in with any of these numbers. The one-time code is always <b>{DEMO_CODE}</b>. Any other number works too, as a brand-new user who can register an apartment.</p>}
           <ul>{DEMO_PEOPLE.map((p) => <li key={p.phone}><span>{maskPhone(p.phone).replace('xxx xx', p.phone.slice(5, 8) + ' ' + p.phone.slice(8, 10))}</span><small>{p.name}, {p.what}</small></li>)}</ul>
           <div className="demo-links">
-            <Link to="/management/login" onClick={() => setOpen(false)}>Management login</Link>
+            {!residentOnly && <Link to="/management/login" onClick={() => setOpen(false)}>Management login</Link>}
             <Link to="/resident/login" onClick={() => setOpen(false)}>Resident login</Link>
-            <Link to="/register" onClick={() => setOpen(false)}>Register an apartment</Link>
-            <Link to="/platform" onClick={() => setOpen(false)}>Niket review</Link>
+            {!residentOnly && <Link to="/register" onClick={() => setOpen(false)}>Register an apartment</Link>}
+            {!residentOnly && <Link to="/platform" onClick={() => setOpen(false)}>Niket review</Link>}
           </div>
           <button type="button" className="demo-reset" onClick={() => { resetDemo(); setOpen(false); navigate(home, { replace: true }); }}>Reset sample data and sign out</button>
         </div>

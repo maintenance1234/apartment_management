@@ -1,6 +1,6 @@
 // Demo backend: the whole site running against an in-browser sample apartment, for local development and the
 // hosted preview. It mirrors the live API's shape and the database's main permission rules, so screens behave the
-// same way. Data lives in this browser tab (sessionStorage) and can be reset at any time. Never used on the live site.
+// same way. Data lives in this browser (localStorage) and can be reset at any time. Never used on the live site.
 import type * as L from './apiLive';
 import type * as T from './types';
 import { portalOf, type MemberRole, type Portal } from './roles';
@@ -31,7 +31,10 @@ interface Store {
   seq: { ticket: number; order: number; receipt: number; audit: number; hist: number };
 }
 
-const KEY = 'niket-demo-v3';
+const KEY = 'niket-demo-data-v3';
+const SESSION_KEY = 'niket-demo-tab-user';
+const LAST_KEY = 'niket-demo-last-user';
+const store = (kind: 'local' | 'session') => { try { return kind === 'local' ? window.localStorage : window.sessionStorage; } catch { return null; } };
 // randomUUID needs a secure context, which some previews (a file opened in a sandboxed frame) lack
 const uid = (): string => {
   if (typeof crypto.randomUUID === 'function') { try { return crypto.randomUUID(); } catch { /* fall back below */ } }
@@ -48,13 +51,49 @@ const blobs = new Map<string, string>(); // uploaded files, for this tab only
 let S: Store = isDemo ? load() : (null as unknown as Store); // never touched on the live site
 const listeners = new Set<() => void>();
 
-function save() { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage full or blocked: keep in memory */ } }
-function load(): Store {
-  try { const raw = sessionStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw) as Store; if (s.v === 3) return s; } } catch { /* fall through to a fresh seed */ }
-  return seed();
+// The sample data is shared by every tab of this browser (localStorage), so a new tab opens where you left off,
+// and a change in one tab shows up in the others. Who is signed in is kept per tab, and a new tab starts as
+// whoever signed in last, so you can still sit in two tabs as two different people.
+
+function save() {
+  const { session, ...data } = S;
+  try { store('local')?.setItem(KEY, JSON.stringify({ ...data, session: null })); } catch { /* storage full or blocked: keep in memory */ }
+  try {
+    store('session')?.setItem(SESSION_KEY, session ?? '');
+    if (session) store('local')?.setItem(LAST_KEY, session);
+  } catch { /* keep in memory */ }
 }
-/** Start the demo again from the sample apartment. */
-export function resetDemo() { S = seed(); save(); listeners.forEach((f) => f()); }
+function load(): Store {
+  let data: Store | null = null;
+  try { const raw = store('local')?.getItem(KEY); if (raw) { const x = JSON.parse(raw) as Store; if (x.v === 3) data = x; } } catch { /* fall through to a fresh seed */ }
+  const fresh = !data;
+  const s = data ?? seed();
+  const own = store('session')?.getItem(SESSION_KEY);
+  const last = store('local')?.getItem(LAST_KEY);
+  const id = own !== null && own !== undefined ? own : last; // '' means this tab signed out on purpose
+  s.session = id && s.users.some((u) => u.id === id) ? id : null;
+  if (fresh) { try { store('local')?.setItem(KEY, JSON.stringify({ ...s, session: null })); } catch { /* keep in memory */ } }
+  return s;
+}
+/** Start the demo again from the sample apartment, for every tab. */
+export function resetDemo() {
+  try { store('local')?.removeItem(LAST_KEY); store('session')?.removeItem(SESSION_KEY); } catch { /* keep in memory */ }
+  S = seed(); S.session = null; save(); listeners.forEach((f) => f());
+}
+// Another tab changed the data (or reset it): take its version, keep this tab's own signed-in person.
+if (isDemo) {
+  window.addEventListener('storage', (e) => {
+    if (e.storageArea !== store('local')) return;
+    if (e.key === KEY && e.newValue) {
+      try {
+        const next = JSON.parse(e.newValue) as Store; const keep = S.session;
+        if (next.v !== 3) return;
+        S = { ...next, session: keep && next.users.some((u) => u.id === keep) ? keep : null };
+        listeners.forEach((f) => f());
+      } catch { /* ignore a half-written value */ }
+    }
+  });
+}
 
 const ok = <R,>(v: R): Promise<R> => { save(); return Promise.resolve(structuredClone(v)); };
 const fail = (m: string): Promise<never> => Promise.reject(new Error(m));
@@ -91,7 +130,11 @@ export const demoAuth = {
     if (!u) { u = { id: uid(), phone, email: null, name: null }; S.users.push(u); }
     S.session = u.id; save(); listeners.forEach((f) => f());
   },
-  signOut: () => { S.session = null; save(); listeners.forEach((f) => f()); },
+  signOut: () => {
+    const was = S.session; S.session = null; save();
+    try { if (was && store('local')?.getItem(LAST_KEY) === was) store('local')?.removeItem(LAST_KEY); } catch { /* keep in memory */ }
+    listeners.forEach((f) => f());
+  },
 };
 
 // ---------------------------------------------------------------- account level (same names as the live API)

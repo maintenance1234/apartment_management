@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link } from '../lib/nav';
 
 /** Modules on the roadmap. Each has a real page explaining what it will do, instead of a button that does nothing. */
 export const SOON: Record<string, { name: string; what: string; points: string[] }> = {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link } from '../../lib/nav';
 import {
   appDocumentLink, appDocuments, appHistory, applicationDuplicates, approveApplication, getApplication, inviteLink,
   platformApplications, provisioningStatus, reissueAdminInvitation, reviewApplication,

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, NavLink } from '../../lib/nav';
 import type { Api } from '../../lib/api';
 import type { Access, Complaint } from '../../lib/types';
 import { ROLE_LABEL } from '../../lib/roles';
 import { useLoad } from '../../session';
 import { clean, fmtDate, fmtTime, friendly, inr } from '../../lib/validate';
+import { Wordmark } from '../Brand';
 
 interface Ctx { api: Api; home: Access; name: string | null; contact: string; hasManagement: boolean; signOut: () => void; saveName: (n: string) => Promise<void> }
 
@@ -30,10 +32,13 @@ const Icon = ({ k, size = 22 }: { k: string; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[k]} /></svg>
 );
 
-/** The resident portal: mobile first, five tabs, only this flat's information. */
+const TAB_TITLE: Record<string, string> = { '': 'Home', services: 'Services', community: 'Community', payments: 'Payments', profile: 'Profile', complaints: 'Complaints' };
+
+/** The resident portal: phone first, five tabs along the bottom (a side menu on wide screens), only this flat's information. */
 export function ResidentApp(props: Ctx) {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo({ top: 0 }); }, [pathname]);
+  useEffect(() => { document.title = `${TAB_TITLE[pathname.replace(/^\/resident\/?/, '').split('/')[0]] ?? 'Home'} · ${props.home.apartment_name} · Niket`; }, [pathname, props.home.apartment_name]);
   return (
     <div className="ra p-tone-res">
       <div className="ra-in" key={pathname}>
@@ -50,6 +55,11 @@ export function ResidentApp(props: Ctx) {
         </Routes>
       </div>
       <nav className="ra-nav" aria-label="Resident portal">
+        <div className="ra-brand">
+          <Wordmark color="#2A211C" roof="#B5532F" size={26} stacked={false} />
+          <strong>{props.home.apartment_name}</strong>
+          <span>Flat {props.home.block}-{props.home.number}</span>
+        </div>
         {([['', 'Home', 'home'], ['services', 'Services', 'services'], ['community', 'Community', 'community'], ['payments', 'Payments', 'payments'], ['profile', 'Profile', 'profile']] as const).map(([to, label, icon]) => (
           <NavLink key={label} to={'/resident' + (to ? '/' + to : '')} end={!to} className={({ isActive }) => (isActive ? 'active' : '')}><Icon k={icon} />{label}</NavLink>
         ))}
@@ -82,7 +92,7 @@ function Home({ c }: { c: Ctx }) {
   useEffect(() => { document.title = `${home.apartment_name} · Niket`; }, [home.apartment_name]);
   const initials = (name || 'You').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <>
+    <div className="ra-home">
       <header className="ra-head">
         <span className="ra-av" aria-hidden="true">{initials}</span>
         <div><h1>{name ? `Hello, ${name.split(' ')[0]}` : 'Hello'}</h1><p>{home.apartment_name} · {home.block}-{home.number}</p></div>
@@ -126,7 +136,7 @@ function Home({ c }: { c: Ctx }) {
         <h2 id="cu-h">Community updates</h2>
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>Upcoming events will appear here when your apartment starts posting them.</p>
       </section>
-    </>
+    </div>
   );
 }
 

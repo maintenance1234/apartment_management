@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../lib/nav';
 import type { Access } from '../lib/types';
 import { Wordmark } from './Brand';
 

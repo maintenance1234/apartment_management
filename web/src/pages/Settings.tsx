@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../lib/nav';
 import { TabLayout, Alert } from '../components/TabLayout';
 import { useSession, useLoad, useAction } from '../session';
 import { fmtTime } from '../lib/validate';

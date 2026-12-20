@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../lib/nav';
 import { OtpForm } from './OtpForm';
 import { Wordmark, Skyline, Help, codeHint, contactWord } from './Brand';
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../lib/nav';
 import { useSession, useLoad } from '../session';
 import { TABS, ICON, canOpen } from '../theme';
 import { fmtTime, inr } from '../lib/validate';

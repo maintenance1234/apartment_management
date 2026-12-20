@@ -24,7 +24,11 @@ createServer(async (req, res) => {
   const file = normalize(join(root, path));
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   let body;
-  try { body = await readFile(file); } catch { res.writeHead(404).end('Not found'); return; }
+  try { body = await readFile(file); } catch {
+    // a page address typed without the #, such as /resident/login: send it to the same page inside the site
+    if (!extname(path)) { res.writeHead(302, { Location: '/#' + path }).end(); return; }
+    res.writeHead(404).end('Not found'); return;
+  }
   res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(body);
 }).listen(port, '127.0.0.1', () => {
   const url = `http://localhost:${port}/`;
