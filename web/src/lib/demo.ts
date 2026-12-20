@@ -7,12 +7,13 @@ import { portalOf, type MemberRole, type Portal } from './roles';
 import { isDemo } from './mode';
 
 export const DEMO_CODE = '123456';
-export const DEMO_PEOPLE = [
-  { phone: '+919876543210', name: 'Priya Sharma', what: 'Primary administrator' },
-  { phone: '+919900011122', name: 'Meera Shah', what: 'Treasurer, and owner of B-201' },
-  { phone: '+918888800001', name: 'Suresh Kumar', what: 'Facility manager' },
-  { phone: '+919123456789', name: 'Arjun Rao', what: 'Resident, owner of A-302' },
-  { phone: '+919000000001', name: 'Niket reviewer', what: 'Niket platform team' },
+export type DemoSide = 'management' | 'resident';
+export const DEMO_PEOPLE: { phone: string; name: string; what: string; sides: DemoSide[] }[] = [
+  { phone: '+919876543210', name: 'Priya Sharma', what: 'Primary administrator', sides: ['management'] },
+  { phone: '+919900011122', name: 'Meera Shah', what: 'Treasurer, and owner of B-201', sides: ['management', 'resident'] },
+  { phone: '+918888800001', name: 'Suresh Kumar', what: 'Facility manager', sides: ['management'] },
+  { phone: '+919123456789', name: 'Arjun Rao', what: 'Resident, owner of A-302', sides: ['resident'] },
+  { phone: '+919000000001', name: 'Niket reviewer', what: 'Niket platform team', sides: ['management'] },
 ];
 
 // ---------------------------------------------------------------- store

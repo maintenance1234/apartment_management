@@ -8,11 +8,11 @@ export function clean(v: unknown, max: number, multiline = false): string {
   return stripped.trim().slice(0, max);
 }
 
-export const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
 export const isEmail = (s: string) => s.length <= 254 && EMAIL.test(s);
 export const isISODate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 
-export const MAX_UPLOAD = 10 * 1024 * 1024;
+const MAX_UPLOAD = 10 * 1024 * 1024;
 const TYPES: Record<string, string[]> = { 'application/pdf': ['pdf'], 'image/jpeg': ['jpg', 'jpeg'], 'image/png': ['png'] };
 
 /** Check the declared type, the extension and the file's first bytes all agree. */
@@ -70,3 +70,21 @@ export function normalizePhone(v: string): string | null {
 
 /** "+91 98xxx xx210": enough to recognise your own number without showing all of it. */
 export const maskPhone = (e164: string) => `+91 ${e164.slice(3, 5)}xxx xx${e164.slice(-3)}`;
+
+type Invitee = { ok: true; name: string; phone: string | null; email: string | null } | { ok: false; error: string };
+
+/**
+ * Check the name and contact details every invitation form asks for. `beforeContact` is a message for a
+ * field the form owns (such as the flat); it is reported after the name and before the phone and email.
+ */
+export function checkInvitee(f: { full_name: string; phone: string; email: string }, beforeContact: string | null = null): Invitee {
+  const name = clean(f.full_name, 80);
+  const phone = f.phone ? normalizePhone(f.phone) : null;
+  const email = f.email ? clean(f.email, 254).toLowerCase() : null;
+  if (name.length < 2) return { ok: false, error: 'Enter their full name.' };
+  if (beforeContact) return { ok: false, error: beforeContact };
+  if (f.phone && !phone) return { ok: false, error: 'Enter a valid 10-digit mobile number.' };
+  if (email && !isEmail(email)) return { ok: false, error: 'Enter a valid email address.' };
+  if (!phone && !email) return { ok: false, error: 'Add a mobile number or an email address.' };
+  return { ok: true, name, phone, email };
+}

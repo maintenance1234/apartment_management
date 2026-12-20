@@ -10,6 +10,8 @@ export function PreviewHome() {
   useEffect(() => { document.title = 'Niket preview'; }, []);
   if (!isDemo) return <Navigate to="/" replace />;
   const only = document.documentElement.dataset.only;
+  const resident = DEMO_PEOPLE.find((p) => p.sides.length === 1 && p.sides[0] === 'resident');
+  const admin = DEMO_PEOPLE.find((p) => p.sides.includes('management'));
   return (
     <div className="p-center p-tone-res pv">
       <main className="pv-in">
@@ -20,13 +22,13 @@ export function PreviewHome() {
           <Link to="/resident/login" className="pv-card res">
             <strong>Resident app</strong>
             <span>What a resident sees: dues, complaints, notices. Built for phones, works everywhere.</span>
-            <small>Sign in as {DEMO_PEOPLE[3].name.split(' ')[0]}, owner of A-302</small>
+            <small>Sign in as {resident?.name.split(' ')[0]}, owner of A-302</small>
           </Link>
           {!only && (
             <Link to="/management/login" className="pv-card mgmt">
               <strong>Management portal</strong>
               <span>What the committee sees: complaints, maintenance, vendors, finance, residents, setup.</span>
-              <small>Sign in as {DEMO_PEOPLE[0].name.split(' ')[0]}, primary administrator</small>
+              <small>Sign in as {admin?.name.split(' ')[0]}, primary administrator</small>
             </Link>
           )}
         </div>

@@ -5,7 +5,7 @@ import { inviteLink } from '../lib/api';
 import type { AssociationFull, Block, FlatFull, Floor, Invitation } from '../lib/types';
 import { ASSIGNABLE, ROLE_LABEL, type MemberRole } from '../lib/roles';
 import { csvRecords, downloadCsv } from '../lib/csv';
-import { checkUpload, clean, friendly, isEmail, normalizePhone } from '../lib/validate';
+import { checkInvitee, checkUpload, clean, friendly, isEmail, normalizePhone } from '../lib/validate';
 import { ChipGroups, FACILITY_GROUPS, InvBadge, Pick, Req, Steps, Text, copy } from '../portal/ui';
 
 const STEPS = [
@@ -419,13 +419,9 @@ function CommitteeStep({ invites, busy, run }: { invites: Invitation[]; busy: bo
   const [err, setErr] = useState('');
   const [link, setLink] = useState({ link: '', who: '' });
   function send() {
-    const name = clean(f.full_name, 80);
-    const phone = f.phone ? normalizePhone(f.phone) : null;
-    const email = f.email ? clean(f.email, 254).toLowerCase() : null;
-    if (name.length < 2) { setErr('Enter their full name.'); return; }
-    if (f.phone && !phone) { setErr('Enter a valid 10-digit mobile number.'); return; }
-    if (email && !isEmail(email)) { setErr('Enter a valid email address.'); return; }
-    if (!phone && !email) { setErr('Add a mobile number or an email address.'); return; }
+    const who = checkInvitee(f);
+    if (!who.ok) { setErr(who.error); return; }
+    const { name, phone, email } = who;
     setErr('');
     run(async () => { const r = await api.invite({ role: f.role, full_name: name, phone, email }); setLink({ link: inviteLink(r.token), who: name }); setF({ ...f, full_name: '', phone: '', email: '' }); });
   }
@@ -459,14 +455,9 @@ function ResidentsStep({ invites, blocks, flats, busy, run, setError }: { invite
   const blockFlats = flats.filter((x) => x.block_id === f.block && x.occupancy_status !== 'inactive');
 
   function send() {
-    const name = clean(f.full_name, 80);
-    const phone = f.phone ? normalizePhone(f.phone) : null;
-    const email = f.email ? clean(f.email, 254).toLowerCase() : null;
-    if (name.length < 2) { setErr('Enter their full name.'); return; }
-    if (!f.flat) { setErr('Choose their block and flat.'); return; }
-    if (f.phone && !phone) { setErr('Enter a valid 10-digit mobile number.'); return; }
-    if (email && !isEmail(email)) { setErr('Enter a valid email address.'); return; }
-    if (!phone && !email) { setErr('Add a mobile number or an email address.'); return; }
+    const who = checkInvitee(f, f.flat ? null : 'Choose their block and flat.');
+    if (!who.ok) { setErr(who.error); return; }
+    const { name, phone, email } = who;
     setErr('');
     run(async () => { const r = await api.invite({ role: f.role, full_name: name, phone, email, flat: f.flat, occupancy: f.occupancy }); setLink({ link: inviteLink(r.token), who: name }); setF({ ...f, full_name: '', phone: '', email: '', flat: '' }); });
   }

@@ -33,6 +33,7 @@ jobs:
           npm ci
           npm audit --audit-level=high
           npm run typecheck
+          npm run unused
           npm test
 
   # Applies new database migrations to your Supabase project.

@@ -74,7 +74,7 @@ npm ci && npm run test:db          # database security tests (local in-memory Po
 cd web && npm ci
 cp .env.example .env.local         # optional: point at your Supabase project
 npm run dev                        # http://localhost:5173/apartment_management/
-npm run typecheck && npm test && npm run build
+npm run check && npm run build    # type check, unused-code check (Knip), unit tests
 ```
 
 See `SECURITY.md` for how access is enforced.

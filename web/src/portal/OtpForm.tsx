@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { channel, sendCode, verifyCode, CODE_LENGTH } from '../lib/auth';
 import { clean, friendly, isEmail, maskPhone, normalizePhone } from '../lib/validate';
 import { isDemo } from '../lib/mode';
-import { DEMO_CODE, DEMO_PEOPLE } from '../lib/demo';
+import { DEMO_CODE, DEMO_PEOPLE, type DemoSide } from '../lib/demo';
 import { firebaseSettings } from '../lib/firebase';
 
 const RESEND_SECONDS = 30;
@@ -11,7 +11,7 @@ const RESEND_SECONDS = 30;
  * Mobile number (or email, until SMS is connected) + one-time code, on one screen.
  * Signing in only proves who you are. What you may open is decided by the server afterwards.
  */
-export function OtpForm({ submitLabel = 'Continue', hint, people = DEMO_PEOPLE.map((p) => p.phone) }: { submitLabel?: string; hint: string; people?: string[] }) {
+export function OtpForm({ submitLabel = 'Continue', hint, samples }: { submitLabel?: string; hint: string; /** Which sample people a preview offers: those for one portal, none, or everyone when left out. */ samples?: DemoSide | 'none' }) {
   const id = useId();
   const sms = channel === 'sms';
   const [contact, setContact] = useState('');
@@ -26,7 +26,7 @@ export function OtpForm({ submitLabel = 'Continue', hint, people = DEMO_PEOPLE.m
   const fb = isDemo ? firebaseSettings() : null;
   // with Firebase, the sample numbers only make sense once they're added as Firebase test numbers
   const showSamples = isDemo && (!fb || fb.sampleTestNumbers === true);
-  const sampleSent = DEMO_PEOPLE.some((p) => p.phone === sentTo);
+  const sampleSent = isDemo && DEMO_PEOPLE.some((p) => p.phone === sentTo);
   const codeNote = !isDemo || !sentTo ? hint
     : !fb ? `Preview: the code is ${DEMO_CODE}.`
     : sampleSent ? 'Test number: enter the code you gave it in Firebase (123456 in the setup guide).'
@@ -92,7 +92,7 @@ export function OtpForm({ submitLabel = 'Continue', hint, people = DEMO_PEOPLE.m
         {showSamples && !sentTo && (
           <div className="p-demo" aria-label="Sample accounts for this preview">
             <span>Try</span>
-            {DEMO_PEOPLE.filter((p) => people.includes(p.phone)).map((p) => (
+            {DEMO_PEOPLE.filter((p) => !samples || (samples !== 'none' && p.sides.includes(samples))).map((p) => (
               <button key={p.phone} type="button" onClick={() => { setContact(p.phone.slice(3)); setContactErr(''); void send(p.phone); }} title={p.what}>{p.name.split(' ')[0]}<small>{p.what.split(',')[0]}</small></button>
             ))}
           </div>

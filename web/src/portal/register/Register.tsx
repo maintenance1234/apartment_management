@@ -40,7 +40,7 @@ export function RegisterLanding() {
             <h2 id="reg-start">Register your apartment</h2>
             <p className="p-sub">First, verify your {contactWord}. You'll come back to your application with it any time.</p>
           </div>
-          <OtpForm hint={codeHint} submitLabel="Verify and continue" people={[]} />
+          <OtpForm hint={codeHint} submitLabel="Verify and continue" samples="none" />
         </section>
       </main>
       <footer className="reg-foot">

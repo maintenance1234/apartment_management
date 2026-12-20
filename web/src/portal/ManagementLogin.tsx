@@ -45,7 +45,7 @@ export function ManagementLogin() {
             <h2>Sign in</h2>
             <p className="p-sub">Use the {contactWord} your administrator invited.</p>
           </div>
-          <OtpForm hint={codeHint} people={['+919876543210', '+919900011122', '+918888800001', '+919000000001']} />
+          <OtpForm hint={codeHint} samples="management" />
           <div className="m-links">
             <Help summary="Can't sign in? Recover your account">
               <p>Niket has no passwords to reset. If you changed your {contactWord}, or your invitation expired, ask your apartment's

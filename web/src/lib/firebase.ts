@@ -5,7 +5,7 @@
 // (the localhost preview package). A Firebase web config is meant to be public: it only names the project.
 import type { Auth, ConfirmationResult, RecaptchaVerifier } from 'firebase/auth';
 
-export interface FirebaseSettings {
+interface FirebaseSettings {
   apiKey: string; authDomain: string; projectId: string; appId: string;
   /** Set true once the sample accounts' numbers are added as test numbers in Firebase, to show the sample chips. */
   sampleTestNumbers?: boolean;

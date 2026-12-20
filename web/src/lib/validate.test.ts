@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clean, csvCell, toCsv, isEmail, sniff, checkUpload, friendly, isISODate } from './validate';
+import { clean, csvCell, toCsv, isEmail, sniff, checkUpload, friendly, isISODate, checkInvitee } from './validate';
 
 describe('clean', () => {
   it('strips control characters and caps length', () => {
@@ -80,4 +80,22 @@ describe('normalizePhone', () => {
     expect(normalizePhone('5876543210')).toBeNull();
   });
   it('masks most of the number', () => expect(maskPhone('+919876543210')).toBe('+91 98xxx xx210'));
+});
+
+describe('checkInvitee', () => {
+  const ok = { full_name: '  Asha Nair ', phone: '98765 43210', email: 'Asha@Example.com' };
+  it('returns cleaned values', () => {
+    expect(checkInvitee(ok)).toEqual({ ok: true, name: 'Asha Nair', phone: '+919876543210', email: 'asha@example.com' });
+  });
+  it('accepts a phone or an email alone', () => {
+    expect(checkInvitee({ ...ok, email: '' })).toMatchObject({ ok: true, email: null });
+    expect(checkInvitee({ ...ok, phone: '' })).toMatchObject({ ok: true, phone: null });
+  });
+  it('reports problems in order: name, the form\'s own field, phone, email, no contact', () => {
+    expect(checkInvitee({ ...ok, full_name: 'A' }, 'Choose their block and flat.')).toEqual({ ok: false, error: 'Enter their full name.' });
+    expect(checkInvitee({ ...ok, phone: '123' }, 'Choose their block and flat.')).toEqual({ ok: false, error: 'Choose their block and flat.' });
+    expect(checkInvitee({ ...ok, phone: '123' })).toEqual({ ok: false, error: 'Enter a valid 10-digit mobile number.' });
+    expect(checkInvitee({ ...ok, email: 'nope' })).toEqual({ ok: false, error: 'Enter a valid email address.' });
+    expect(checkInvitee({ ...ok, phone: '', email: '' })).toEqual({ ok: false, error: 'Add a mobile number or an email address.' });
+  });
 });
