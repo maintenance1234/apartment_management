@@ -2,13 +2,23 @@
 
 A web-first platform for self-managed residential associations (RWAs) in India. The first release focuses on resident complaints, maintenance, and a committee dashboard.
 
-**Live site:** https://maintenance1234.github.io/apartment_management/ (runs in demo mode until a Supabase project is connected)
+**Live site:** https://maintenance1234.github.io/apartment_management/ (shows "not connected yet" until a Supabase project is connected)
+
+## Two portals, one backend
+
+| Portal | Address | Who |
+|---|---|---|
+| Management | `#/management/login`, then `#/` | Primary administrator, president, secretary, treasurer, committee members, facility managers |
+| Resident | `#/resident/login`, then `#/resident` | Owners, tenants, family members |
+| Invitations | `#/invite/<token>` | Anyone invited by their apartment (or by Niket, for a first administrator) |
+
+Both portals use the same sign-in and the same database. Which portal someone may open is decided by the server (`my_access()` and row-level security), not by the login page they used. Roles belong to a membership in one apartment; a person can hold a management membership and a resident membership in the same apartment, and one never creates the other. Nobody can create an apartment or make themselves an administrator: Niket provisions an apartment after approving its registration, which invites its first administrator.
 
 ## What's in this repo
 
 | Path | What it is |
 |---|---|
-| `web/` | The Niket web app: React + Vite, signs in with email magic links, talks to Supabase |
+| `web/` | The Niket web app: React + Vite, two portals (management and resident), one-time-code sign-in, talks to Supabase |
 | `supabase/migrations/` | Database schema, row-level security rules, file storage rules |
 | `supabase/tests/` | Security tests: each role can see and change only what it should |
 | `.github/workflows/deploy.yml` | Runs the tests on every push, then deploys the site to GitHub Pages |
@@ -36,14 +46,28 @@ The `.dc.html` files are Claude Design canvas artboards. They load a `support.js
 
 ## Going live with Supabase
 
-The site works without any setup in **demo mode** (sample data that stays in the browser tab). To store real data:
+Without a Supabase project the public site shows a "not connected yet" page. Sample data appears only when running `npm run dev` on your own computer.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine). Note the project URL and the `anon` public key from *Project Settings → API*.
-2. **Create the database.** Either paste `supabase/migrations/20261206000000_niket_init.sql` into *SQL Editor* and run it, or add the secrets in step 5 and let GitHub Actions apply it.
-3. **Set up sign-in.** In *Authentication → URL Configuration* set *Site URL* to `https://maintenance1234.github.io/apartment_management/` and add the same URL to *Redirect URLs*. Email sign-in is on by default. For real use, set up custom SMTP under *Authentication → Emails*; Supabase's built-in email sender is rate-limited.
-4. **Connect the site.** In GitHub: *Settings → Secrets and variables → Actions → Variables*, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Both are safe to be public; the database rules protect the data.
-5. **Optional: automatic migrations.** Under *Secrets*, add `SUPABASE_ACCESS_TOKEN` (from supabase.com/dashboard/account/tokens), `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_REF`.
-6. Re-run the *Test and deploy* workflow, open the site, sign in, and choose **Start an association**. You become its admin. Add flats in Settings, then share the invite link from Residents.
+2. **Create the database.** Run the files in `supabase/migrations/` in order in the *SQL Editor*, or add the secrets in step 7 and let GitHub Actions apply them.
+3. **Set up sign-in codes.** In *Authentication → URL Configuration* set *Site URL* to `https://maintenance1234.github.io/apartment_management/` and add it to *Redirect URLs*.
+   - **Email codes (default):** in *Authentication → Emails → Magic Link*, put `{{ .Token }}` in the template so the email carries the 6-digit code, and keep the code length at 6. For real use, set up custom SMTP; Supabase's built-in sender is rate-limited.
+   - **SMS codes:** connect an SMS provider under *Authentication → Providers → Phone* (Twilio, MessageBird, Vonage or Textlocal). Sending SMS in India normally needs sender and template registration under the DLT rules. Then set the `VITE_AUTH_CHANNEL` variable to `sms`.
+4. **Connect the site.** In GitHub: *Settings → Secrets and variables → Actions → Variables*, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (both safe to be public; the database rules protect the data). Optional: `VITE_AUTH_CHANNEL`, `VITE_SUPPORT_EMAIL`.
+5. **Make yourself a Niket platform admin.** Sign in once on the site, find your user id under *Authentication → Users*, then in the SQL Editor run:
+   ```sql
+   insert into private.platform_admins (user_id) values ('<your user id>');
+   ```
+6. **Provision an approved apartment.** Until the platform review screen exists, run this in the SQL Editor (the first line makes the editor act as you, so the platform-admin check passes):
+   ```sql
+   begin;
+   select set_config('request.jwt.claim.sub', '<your user id>', true);
+   select * from public.provision_apartment('APP-0001', 'Sunrise Residency', 'Sunrise Residency Owners Association',
+     'Bengaluru', 'Admin Name', '+919876543210', 'admin@example.com');
+   commit;
+   ```
+   It returns the apartment code and a one-time token. Send the administrator `https://maintenance1234.github.io/apartment_management/#/invite/<token>`. Running it again for the same application reference never creates a second workspace; after the invitation expires, running it again issues a new one.
+7. **Optional: automatic migrations.** Under *Secrets*, add `SUPABASE_ACCESS_TOKEN` (from supabase.com/dashboard/account/tokens), `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_REF`.
 
 **Never** put the `service_role` key in GitHub variables, in `web/`, or anywhere in the browser.
 

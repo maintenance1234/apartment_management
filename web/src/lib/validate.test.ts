@@ -65,3 +65,19 @@ describe('friendly errors', () => {
     expect(friendly({ message: 'You cannot approve an expense you created' })).toBe('You cannot approve an expense you created');
   });
 });
+
+import { normalizePhone, maskPhone } from './validate';
+describe('normalizePhone', () => {
+  it('accepts Indian mobile numbers in common forms', () => {
+    expect(normalizePhone('98765 43210')).toBe('+919876543210');
+    expect(normalizePhone('+91 98765-43210')).toBe('+919876543210');
+    expect(normalizePhone('919876543210')).toBe('+919876543210');
+  });
+  it('refuses landlines, short numbers and other countries', () => {
+    expect(normalizePhone('0801234567')).toBeNull();
+    expect(normalizePhone('12345')).toBeNull();
+    expect(normalizePhone('+44 7911 123456')).toBeNull();
+    expect(normalizePhone('5876543210')).toBeNull();
+  });
+  it('masks most of the number', () => expect(maskPhone('+919876543210')).toBe('+91 98xxx xx210'));
+});

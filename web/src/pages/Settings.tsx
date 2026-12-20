@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { TabLayout, TabLink, Alert } from '../components/TabLayout';
 import { useSession, useLoad, useAction } from '../session';
 import { clean, fmtTime } from '../lib/validate';
-import type { Role } from '../theme';
+import { ROLE_LABEL, ASSIGNABLE } from '../lib/roles';
+import type { MemberRole } from '../lib/roles';
 
 export function Settings() {
   const { api, userId } = useSession();
@@ -53,10 +54,11 @@ export function Settings() {
             <thead><tr><th>Name</th><th>Flat</th><th>Role</th></tr></thead>
             <tbody>{people.data?.filter((m) => m.status === 'active').map((m) => (
               <tr key={m.membership_id}><td>{m.full_name ?? m.email}</td><td>{m.block ? `${m.block}-${m.number}` : '—'}</td>
-                <td>{m.user_id === userId ? `${m.role} (you)` : (
+                <td>{m.user_id === userId || m.role === 'primary_admin' ? `${ROLE_LABEL[m.role]}${m.user_id === userId ? ' (you)' : ''}` : (
+                  // roles only change within a portal; moving someone between management and resident access takes a new invitation
                   <select aria-label={`Role for ${m.full_name ?? m.email}`} value={m.role} disabled={act.busy}
-                    onChange={(e) => act.run(() => api.setMember(m.membership_id, { role: e.target.value as Role }), done('Role updated.', people.reload))}>
-                    <option value="resident">Resident</option><option value="committee">Committee</option><option value="treasurer">Treasurer</option><option value="admin">Admin</option>
+                    onChange={(e) => act.run(() => api.setMember(m.membership_id, { role: e.target.value as MemberRole }), done('Role updated.', people.reload))}>
+                    {ASSIGNABLE[m.portal].map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                   </select>)}</td></tr>))}</tbody>
           </table></div>
         </Section>

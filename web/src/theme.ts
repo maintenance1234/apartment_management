@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
 export type TabKey = 'complaints' | 'maintenance' | 'vendors' | 'finance' | 'notices' | 'meetings' | 'documents' | 'residents' | 'settings';
-export type Role = 'admin' | 'treasurer' | 'committee' | 'resident';
+export type Role = 'admin' | 'treasurer' | 'committee' | 'facility' | 'resident';
 
 export interface Theme {
   key: TabKey; cover: string; name: string; title: string; track: string; release: string; subtitle: string;
@@ -11,8 +11,11 @@ export interface Theme {
   roles: Role[];
 }
 
-const ALL: Role[] = ['admin', 'treasurer', 'committee', 'resident'];
-const STAFF: Role[] = ['admin', 'treasurer', 'committee'];
+const ALL: Role[] = ['admin', 'treasurer', 'committee', 'facility', 'resident'];
+const STAFF: Role[] = ['admin', 'treasurer', 'committee', 'facility'];
+// facility managers run operations but never see money or the people directory
+const MONEY: Role[] = ['admin', 'treasurer', 'committee', 'resident'];
+const COMMITTEE: Role[] = ['admin', 'treasurer', 'committee'];
 
 export const TABS: Theme[] = [
   { key: 'complaints', cover: 'Complaints', name: 'Complaints', title: 'Complaints', track: '01', release: 'MVP', subtitle: 'Every issue in the building, from first report to closed.',
@@ -26,7 +29,7 @@ export const TABS: Theme[] = [
     display: { fontFamily: "'Playfair Display', serif", fontStyle: 'italic', fontWeight: 500, letterSpacing: '-.02em' }, font: 'Playfair+Display:ital,wght@1,500;1,600', roles: STAFF },
   { key: 'finance', cover: 'Finance', name: 'Finance', title: 'Finance', track: '04', release: '1.2', subtitle: 'Dues, receipts and expenses.',
     bg: '#FFF5F0', ink: '#22100A', muted: '#6E4A3E', accent: '#BE2E14', coverBg: '#12101A', coverInk: '#F7A23A',
-    display: { fontFamily: 'Anton, sans-serif', textTransform: 'uppercase' }, font: 'Anton', roles: ALL },
+    display: { fontFamily: 'Anton, sans-serif', textTransform: 'uppercase' }, font: 'Anton', roles: MONEY },
   { key: 'notices', cover: 'Notices', name: 'Notices', title: 'Notices', track: '05', release: 'MVP', subtitle: 'One-way announcements to every block.',
     bg: '#F8F2FF', ink: '#2A1556', muted: '#5F4C86', accent: '#8B2FC9', coverBg: '#3A1E7A', coverInk: '#FFD6F3',
     display: { fontFamily: 'Yellowtail, cursive', fontWeight: 400 }, font: 'Yellowtail', roles: ALL },
@@ -38,7 +41,7 @@ export const TABS: Theme[] = [
     display: { fontFamily: "'Space Mono', monospace", fontWeight: 700, letterSpacing: '-.03em' }, font: 'Space+Mono:wght@400;700', roles: ALL },
   { key: 'residents', cover: 'Residents', name: 'Residents', title: 'Residents', track: '08', release: 'MVP', subtitle: 'People and flats. Every other tab links back here.',
     bg: '#FFF6F0', ink: '#2B1A22', muted: '#6E5560', accent: '#C8502A', coverBg: '#F2795B', coverInk: '#2B1209',
-    display: { fontFamily: "'Playfair Display', serif", fontStyle: 'italic', fontWeight: 500 }, font: 'Playfair+Display:ital,wght@1,500;1,600', roles: STAFF },
+    display: { fontFamily: "'Playfair Display', serif", fontStyle: 'italic', fontWeight: 500 }, font: 'Playfair+Display:ital,wght@1,500;1,600', roles: COMMITTEE },
   { key: 'settings', cover: 'Settings', name: 'Settings', title: 'Settings', track: '09', release: 'MVP', subtitle: 'Admins only. Configures every tab; no day-to-day work here.',
     bg: '#F3F2EF', ink: '#161514', muted: '#5C5A55', accent: '#B8400F', coverBg: '#161514', coverInk: '#F2F2F0',
     display: { fontFamily: "'Archivo Black', sans-serif", textTransform: 'uppercase', letterSpacing: '-.01em' }, font: 'Archivo+Black', roles: ['admin'] },
@@ -46,7 +49,7 @@ export const TABS: Theme[] = [
 
 export const tab = (k: TabKey) => TABS.find((t) => t.key === k)!;
 export const canOpen = (k: TabKey, role: Role | null) => !!role && tab(k).roles.includes(role);
-export const isStaff = (r: Role | null) => r === 'admin' || r === 'treasurer' || r === 'committee';
+export const isStaff = (r: Role | null) => r === 'admin' || r === 'treasurer' || r === 'committee' || r === 'facility';
 export const isTreasurer = (r: Role | null) => r === 'admin' || r === 'treasurer';
 
 export const ICON: Record<TabKey, string[]> = {

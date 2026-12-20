@@ -58,3 +58,13 @@ export const inr = (n: number) => '₹' + Number(n).toLocaleString('en-IN', { ma
 export const fmtDate = (d: string | null | undefined) =>
   d ? new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 export const fmtTime = (d: string) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+/** Indian mobile number in E.164 form (+91XXXXXXXXXX), or null. Accepts spaces, dashes and a leading 91 or +91. */
+export function normalizePhone(v: string): string | null {
+  const d = v.replace(/\D/g, '');
+  const n = d.length === 12 && d.startsWith('91') ? d.slice(2) : d;
+  return /^[6-9]\d{9}$/.test(n) ? '+91' + n : null;
+}
+
+/** "+91 98xxx xx210": enough to recognise your own number without showing all of it. */
+export const maskPhone = (e164: string) => `+91 ${e164.slice(3, 5)}xxx xx${e164.slice(-3)}`;

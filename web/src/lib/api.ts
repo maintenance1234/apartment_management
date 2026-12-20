@@ -2,7 +2,7 @@
 // so the database's row-level security decides what comes back. Nothing here is trusted for access control.
 import { supabase } from './supabase';
 import type * as T from './types';
-import type { Role } from '../theme';
+import type { MemberRole } from './roles';
 
 function db() {
   if (!supabase) throw new Error('Supabase is not configured');
@@ -81,7 +81,7 @@ export function makeLiveApi(assoc: string) {
     flats: () => q<T.Flat[]>(from('flats').select('id, block, number').eq('association_id', assoc).order('block').order('number')),
     addFlats: (block: string, numbers: string[]) => q<{ id: string }[]>(from('flats').insert(numbers.map((number) => ({ association_id: assoc, block, number }))).select('id')),
     directory: () => q<T.Member[]>(db().rpc('member_directory', { p_association: assoc })),
-    setMember: (membershipId: string, patch: { status?: T.Member['status']; role?: Role; correction_note?: string | null }) =>
+    setMember: (membershipId: string, patch: { status?: T.Member['status']; role?: MemberRole; correction_note?: string | null }) =>
       q(from('memberships').update(patch).eq('id', membershipId).select('id').single()),
     inviteCode: () => q<string>(db().rpc('get_invite_code', { p_association: assoc })),
     rotateInvite: () => q<string>(db().rpc('rotate_invite_code', { p_association: assoc })),
@@ -100,10 +100,12 @@ export type Api = ReturnType<typeof makeLiveApi>;
 export async function myMemberships(): Promise<T.MyMembership[]> {
   const { data: u } = await db().auth.getUser();
   if (!u.user) return [];
-  return q<T.MyMembership[]>(db().from('memberships').select('id, association_id, role, status, flat_id, correction_note, association:associations(id, name, locality)').eq('user_id', u.user.id));
+  return q<T.MyMembership[]>(db().from('memberships').select('id, association_id, role, portal, status, flat_id, correction_note, association:associations(id, name, locality)').eq('user_id', u.user.id));
 }
-export const createAssociation = (name: string, locality: string | null) =>
-  q<string>(db().rpc('create_association', { p_name: name, p_locality: locality }));
+/** The server's answer to "which portals may I open?". Used for routing; every query is still checked by the database. */
+export const myAccess = () => q<T.Access[]>(db().rpc('my_access'));
+export const invitationPreview = async (token: string) => (await q<T.InvitationPreview[]>(db().rpc('invitation_preview', { p_token: token })))[0] ?? null;
+export const acceptInvitation = (token: string) => q<string>(db().rpc('accept_invitation', { p_token: token }));
 export const joinAssociation = (code: string, block: string, number: string, occupancy: 'owner' | 'tenant') =>
   q<string>(db().rpc('join_association', { p_code: code, p_block: block, p_number: number, p_occupancy: occupancy }));
 export const updateMyName = async (full_name: string) => {

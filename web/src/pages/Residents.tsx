@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TabLayout, TabLink, Status, Alert, GREEN, AMBER, RED } from '../components/TabLayout';
+import { ROLE_LABEL } from '../lib/roles';
 import { useSession, useLoad, useAction } from '../session';
 import { clean } from '../lib/validate';
 
@@ -54,7 +55,7 @@ export function Residents() {
       <div className="scroll"><table>
         <thead><tr><th>Flat</th><th>Name</th><th>Email</th><th>Lives as</th><th>Role</th><th>Status</th></tr></thead>
         <tbody>{active.map((p) => (
-          <tr key={p.membership_id}><td>{p.block ? `${p.block}-${p.number}` : '—'}</td><td>{p.full_name ?? '—'}</td><td>{p.email ?? '—'}</td><td>{p.occupancy ?? '—'}</td><td>{p.role}</td>
+          <tr key={p.membership_id}><td>{p.block ? `${p.block}-${p.number}` : '—'}</td><td>{p.full_name ?? '—'}</td><td>{p.email ?? '—'}</td><td>{p.occupancy ?? '—'}</td><td>{ROLE_LABEL[p.role]}</td>
             <td><Status color={p.status === 'active' ? GREEN : p.status === 'pending' ? AMBER : RED}>{p.status}</Status></td></tr>))}</tbody>
       </table></div>
     </TabLayout>

@@ -1,4 +1,4 @@
-import type { Role } from '../theme';
+import type { MemberRole, Portal } from './roles';
 
 export interface Flat { id: string; block: string; number: string }
 export interface Complaint {
@@ -20,12 +20,23 @@ export interface Notice { id: string; title: string; body: string; audience: str
 export interface Doc { id: string; name: string; source: string; scope: 'all' | 'committee' | 'treasurer'; version: number; storage_path: string | null; mime_type: string | null; size_bytes: number | null; created_at: string }
 export interface Member {
   membership_id: string; user_id: string; full_name: string | null; email: string | null; block: string | null; number: string | null;
-  role: Role; occupancy: 'owner' | 'tenant' | null; status: 'pending' | 'active' | 'rejected' | 'left'; correction_note: string | null; created_at: string;
+  role: MemberRole; portal: Portal; occupancy: 'owner' | 'tenant' | null; status: 'pending' | 'active' | 'rejected' | 'left' | 'suspended' | 'revoked'; correction_note: string | null; created_at: string;
 }
 export interface Association { id: string; name: string; locality: string | null }
 export interface AuditEntry { id: number; actor: string | null; action: string; table_name: string; at: string }
 
 export interface MyMembership {
-  id: string; association_id: string; role: Role; status: Member['status']; flat_id: string | null; correction_note: string | null;
+  id: string; association_id: string; role: MemberRole; portal: Portal; status: Member['status']; flat_id: string | null; correction_note: string | null;
   association?: Association | null;
+}
+
+/** One row of my_access(): what the server says this person may open. */
+export interface Access {
+  association_id: string; apartment_name: string; apartment_code: string; portal: Portal; role: MemberRole;
+  status: Member['status']; flat_id: string | null; block: string | null; number: string | null;
+  setup_step: number | null; setup_completed_at: string | null;
+}
+export interface InvitationPreview {
+  apartment_name: string; role: MemberRole; portal: Portal; block: string | null; number: string | null;
+  full_name: string; status: 'sent' | 'accepted' | 'pending_activation' | 'active' | 'expired' | 'revoked'; matches_you: boolean;
 }

@@ -57,11 +57,11 @@ export function makeDemoApi(): Api {
   ];
   const blobs = new Map<string, string>();
   const members: T.Member[] = [
-    { membership_id: 'me', user_id: ME, full_name: 'You (demo admin)', email: 'you@example.com', block: null, number: null, role: 'admin', occupancy: null, status: 'active', correction_note: null, created_at: days(-400) },
-    { membership_id: 'mb1', user_id: 'u1', full_name: 'Priya Nair', email: 'priya@example.com', block: 'A', number: '302', role: 'resident', occupancy: 'owner', status: 'active', correction_note: null, created_at: days(-300) },
-    { membership_id: 'mb2', user_id: 'u2', full_name: 'Arjun Rao', email: 'arjun@example.com', block: 'B', number: '304', role: 'resident', occupancy: 'tenant', status: 'active', correction_note: null, created_at: days(-200) },
-    { membership_id: 'mb3', user_id: 'u3', full_name: 'Kavya Iyer', email: 'kavya@example.com', block: 'B', number: '110', role: 'resident', occupancy: 'tenant', status: 'pending', correction_note: null, created_at: days(-1) },
-    { membership_id: 'mb4', user_id: 'u9', full_name: 'Meera Shah', email: 'meera@example.com', block: 'A', number: '302', role: 'treasurer', occupancy: 'owner', status: 'active', correction_note: null, created_at: days(-380) },
+    { membership_id: 'me', user_id: ME, full_name: 'You (demo admin)', email: 'you@example.com', block: null, number: null, role: 'primary_admin', portal: 'management', occupancy: null, status: 'active', correction_note: null, created_at: days(-400) },
+    { membership_id: 'mb1', user_id: 'u1', full_name: 'Priya Nair', email: 'priya@example.com', block: 'A', number: '302', role: 'owner', portal: 'resident', occupancy: 'owner', status: 'active', correction_note: null, created_at: days(-300) },
+    { membership_id: 'mb2', user_id: 'u2', full_name: 'Arjun Rao', email: 'arjun@example.com', block: 'B', number: '304', role: 'tenant', portal: 'resident', occupancy: 'tenant', status: 'active', correction_note: null, created_at: days(-200) },
+    { membership_id: 'mb3', user_id: 'u3', full_name: 'Kavya Iyer', email: 'kavya@example.com', block: 'B', number: '110', role: 'tenant', portal: 'resident', occupancy: 'tenant', status: 'pending', correction_note: null, created_at: days(-1) },
+    { membership_id: 'mb4', user_id: 'u9', full_name: 'Meera Shah', email: 'meera@example.com', block: 'A', number: '302', role: 'treasurer', portal: 'management', occupancy: null, status: 'active', correction_note: null, created_at: days(-380) },
   ];
   const assoc: T.Association = { id: 'demo', name: 'Sunrise Residency (demo)', locality: 'Bengaluru' };
   const audit: T.AuditEntry[] = [];
