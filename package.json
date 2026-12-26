@@ -14,7 +14,7 @@
     "test:db": "node --test supabase/tests/*.test.mjs"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.3.0",
+    "@electric-sql/pglite": "^0.6.4",
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "eslint": "^10.17.0"
   }
