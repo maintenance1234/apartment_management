@@ -1,19 +1,68 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-// The anon key is designed to be public: every table is protected by row-level security.
-// Never put the service_role key in this app or in any VITE_ variable.
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+// Removes leading/trailing whitespace, newlines, and accidental surrounding quotes from hosting dashboards
+const cleanEnv = (value: unknown): string => {
+  if (typeof value !== 'string') return '';
+  return value.trim().replace(/^["']|["']$/g, '').trim();
+};
 
-const isPlaceholderUrl = (v: string | undefined) => !v || /your-project-ref/i.test(v) || /^unset$/i.test(v.trim());
-const isPlaceholderKey = (v: string | undefined) => !v || /^(your-anon-key|unset|placeholder)$/i.test(v.trim());
+const rawUrl = cleanEnv(import.meta.env.VITE_SUPABASE_URL);
+const rawKey = cleanEnv(import.meta.env.VITE_SUPABASE_ANON_KEY);
 
-export const isConfigured = !(
-  isPlaceholderUrl(url) ||
-  isPlaceholderKey(key) ||
-  !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url!.trim())
-);
+// Strip trailing slashes (e.g., "https://xyz.supabase.co/" -> "https://xyz.supabase.co")
+const supabaseUrl = rawUrl.replace(/\/+$/, '');
+const supabaseAnonKey = rawKey;
+
+const isPlaceholder = (v: string): boolean =>
+  !v ||
+  /^(your-project-ref|your-anon-key|unset|placeholder|undefined|null)$/i.test(v) ||
+  /your-project-ref/i.test(v);
+
+const isValidUrl = (v: string): boolean => {
+  try {
+    const parsed = new URL(v);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
+
+// Prevent accidentally exposing a secret / service_role key in the frontend
+const isSecretKey = (key: string): boolean => {
+  if (key.startsWith('sb_secret_')) return true;
+  if (key.startsWith('eyJ')) {
+    try {
+      const payload = JSON.parse(atob(key.split('.')[1]));
+      return payload?.role === 'service_role';
+    } catch {
+      return false;
+    }
+  }
+  return false;
+};
+
+const hasValidUrl = !isPlaceholder(supabaseUrl) && isValidUrl(supabaseUrl);
+const hasValidKey = !isPlaceholder(supabaseAnonKey) && !isSecretKey(supabaseAnonKey);
+
+export const isConfigured = hasValidUrl && hasValidKey;
+
+if (!isConfigured && typeof window !== 'undefined') {
+  console.warn('[Supabase] Application is not configured:', {
+    hasUrl: Boolean(supabaseUrl),
+    hasValidUrl,
+    hasKey: Boolean(supabaseAnonKey),
+    hasValidKey,
+    fix: 'Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your hosting environment variables and trigger a new build/redeploy.',
+  });
+}
 
 export const supabase: SupabaseClient | null = isConfigured
-  ? createClient(url!, key!, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        flowType: 'pkce',
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
   : null;
